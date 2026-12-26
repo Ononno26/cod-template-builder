@@ -41,11 +41,13 @@ export async function POST(request:NextRequest){
   if(existing?.delivery_status==="booking")return NextResponse.json({error:"এই অর্ডারের courier booking ইতিমধ্যে processing হচ্ছে। কিছুক্ষণ পর Refresh করুন।"},{status:409});
   if(existing?.delivery_status==="booking_unknown")return NextResponse.json({error:"আগের booking request-এর উত্তর পাওয়া যায়নি। Steadfast Merchant Panel-এ invoice যাচাই না করে আবার বুক করবেন না।"},{status:409});
   const itemDescription=items.map(item=>[item.product_name||item.name,item.variant_name,item.quantity?("x"+item.quantity):""].filter(Boolean).join(" ")).join(", ").slice(0,240);
-  const codAmount=["cod","cash_on_delivery"].includes(String(order.payment_method||"").toLowerCase())?Math.max(0,Math.round(Number(order.total_amount||0))):0;
+  const totalLot=items.reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0)||Math.max(1,Number(order.quantity)||1);
+  const paymentMethod=String(order.payment_method||"").toLowerCase();
+  const codAmount=/cod|cash|delivery/.test(paymentMethod)&&!/bkash|nagad|prepaid/.test(paymentMethod)?Math.max(0,Math.round(Number(order.total_amount||0))):0;
   const {error:reserveError}=await db.from("courier_shipments").upsert({order_source:source,order_id:orderId,provider:"steadfast",invoice,delivery_status:"booking",last_error:null,updated_at:new Date().toISOString()},{onConflict:"order_source,order_id,provider"});
   if(reserveError)return NextResponse.json({error:"Courier booking record তৈরি করা যায়নি।"},{status:500});
   try{
-   const response=await fetch("https://portal.packzy.com/api/v1/create_order",{method:"POST",headers:{"Api-Key":credentials.apiKey,"Secret-Key":credentials.secretKey,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({invoice,recipient_name:String(order.customer_name).slice(0,100),recipient_phone:phone,recipient_address:address,cod_amount:codAmount,note:String(order.customer_note||"").slice(0,240),item_description:itemDescription,total_lot:1,delivery_type:0}),cache:"no-store",signal:AbortSignal.timeout(25000)});
+   const response=await fetch("https://portal.packzy.com/api/v1/create_order",{method:"POST",headers:{"Api-Key":credentials.apiKey,"Secret-Key":credentials.secretKey,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({invoice,recipient_name:String(order.customer_name).slice(0,100),recipient_phone:phone,recipient_address:address,cod_amount:codAmount,note:String(order.customer_note||"").slice(0,240),item_description:itemDescription,total_lot:totalLot,delivery_type:0}),cache:"no-store",signal:AbortSignal.timeout(25000)});
    const payload=await response.json().catch(()=>({}));
    const consignment=payload.consignment||payload.data?.consignment||payload.data||{};
    if(!response.ok||Number(payload.status)>=400||!consignment.consignment_id){
@@ -55,7 +57,9 @@ export async function POST(request:NextRequest){
    }
    const trackingId=String(consignment.consignment_id),trackingCode=consignment.tracking_code?String(consignment.tracking_code):null;
    const courierStatus=String(consignment.status||"in_review");
-   const trackingUrl=consignment.tracking_url?String(consignment.tracking_url):null;
+   const {data:provider}=await db.from("courier_integrations").select("tracking_url_template").eq("provider","steadfast").maybeSingle();
+   const trackingTemplate=String(provider?.tracking_url_template||"");
+   const trackingUrl=consignment.tracking_url?String(consignment.tracking_url):trackingTemplate?trackingTemplate.replace("{tracking_id}",encodeURIComponent(trackingCode||trackingId)):null;
    const {error:saveError}=await db.from("courier_shipments").update({consignment_id:trackingId,tracking_code:trackingCode,delivery_status:courierStatus,raw_response:payload,last_error:null,booked_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("order_source",source).eq("order_id",orderId).eq("provider","steadfast");
    if(saveError)throw new Error("Parcel created but shipment record update failed. Contact support before retrying.");
    const table=source==="cod_orders"?"cod_orders":"store_orders";
