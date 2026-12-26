@@ -3,12 +3,14 @@
 import {useState} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Activity,ChartNoAxesCombined,Image,Layers,MapPin,Menu,PackageCheck,ShieldCheck,ShoppingBag,Wallet,X} from "lucide-react";
+import {Activity,ChartNoAxesCombined,Image,Layers,MapPin,Menu,PackageSearch,ShieldCheck,ShoppingBag,Truck,X} from "lucide-react";
 
 const nav=[
  {href:"/admin",label:"Dashboard",icon:ChartNoAxesCombined},
  {href:"/dashboard",label:"Landing Pages",icon:Layers},
  {href:"/dashboard/orders",label:"Orders",icon:ShoppingBag},
+ {href:"/admin/tracking",label:"Tracking Management",icon:PackageSearch},
+ {href:"/admin/couriers",label:"Courier Integration",icon:Truck},
  {href:"/admin/media",label:"Media Library",icon:Image},
  {href:"/admin/delivery-zones",label:"Delivery Zones",icon:MapPin}
 ];
@@ -17,7 +19,7 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
  const pathname=usePathname();
  const [open,setOpen]=useState(false);
  const links=(mobile=false)=><nav className="mt-5 space-y-1">{nav.map(item=>{
-  const active=pathname===item.href;
+  const active=pathname===item.href|| (item.href!=="/admin"&&pathname.startsWith(item.href+"/"));
   return <Link key={item.href} href={item.href} onClick={()=>mobile&&setOpen(false)} className={"flex items-center gap-3 rounded-lg px-3 py-3 text-xs font-bold "+(active?"bg-teal-50 text-teal-800":"text-slate-600 hover:bg-slate-50")}><item.icon size={16}/>{item.label}</Link>
  })}</nav>;
  const brand=<div className="flex items-center gap-2 border-b pb-5"><span className="grid size-10 place-items-center rounded-xl bg-teal-700 text-white"><ShieldCheck size={20}/></span><div><b className="block text-sm">COD Builder</b><span className="text-[10px] text-slate-400">ADMIN CONTROL PANEL</span></div></div>;
