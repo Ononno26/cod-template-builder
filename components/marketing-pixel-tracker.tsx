@@ -1,6 +1,6 @@
 "use client";
 import {useEffect} from "react";
-export type PixelIntegration={platform:string;pixel_id:string|null;conversion_label:string|null;is_enabled:boolean};
+export type PixelIntegration={platform:string;pixel_id:string|null;conversion_label:string|null;browser_enabled:boolean;server_enabled:boolean};
 declare global{interface Window{fbq?:any;ttq?:any;gtag?:any;dataLayer?:any[]}}
 export function trackPixelEvent(event:"InitiateCheckout"|"Purchase",value?:number,eventId?:string){
  if(typeof window==="undefined")return;
@@ -14,7 +14,7 @@ export function trackPixelEvent(event:"InitiateCheckout"|"Purchase",value?:numbe
 }
 export default function MarketingPixelTracker({integrations}:{integrations:PixelIntegration[]}){
  useEffect(()=>{
-  const active=integrations.filter(x=>x.is_enabled&&x.pixel_id);
+  const active=integrations.filter(x=>x.browser_enabled&&x.pixel_id);
   (window as any).__codPixelConfig=active;
   const addScript=(id:string,src:string)=>{if(document.getElementById(id))return;const script=document.createElement("script");script.id=id;script.async=true;script.src=src;document.head.appendChild(script)};
   const meta=active.find(x=>x.platform==="meta");
