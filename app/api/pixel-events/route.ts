@@ -22,8 +22,12 @@ export async function POST(request:NextRequest){
   if(orderError||!order)return NextResponse.json({error:"Order not found"},{status:404});
   if(integrationError)return NextResponse.json({error:"Pixel configuration unavailable"},{status:500});
   const {error:dedupeError}=await supabase.from("pixel_server_events").insert({event_id:eventId,order_id:order.id,event_name:"Purchase"});
-  if(dedupeError?.code==="23505")return NextResponse.json({ok:true,duplicate:true});
-  if(dedupeError)return NextResponse.json({error:"Could not register conversion event"},{status:500});
+  if(dedupeError?.code==="23505"){
+   const {data:previous}=await supabase.from("pixel_server_events").select("results").eq("event_id",eventId).maybeSingle();
+   const previousResults=Array.isArray(previous?.results)?previous.results as {status:string}[]:[];
+   if(previousResults.length&&previousResults.every(result=>result.status==="sent"))return NextResponse.json({ok:true,duplicate:true});
+   await supabase.from("pixel_server_events").update({results:null,processed_at:null}).eq("event_id",eventId);
+  }else if(dedupeError)return NextResponse.json({error:"Could not register conversion event"},{status:500});
   const active=(integrations||[]) as Integration[];
   const value=Number(order.total_amount||0);
   const currency="BDT";
