@@ -42,25 +42,25 @@ export async function POST(request:NextRequest){
      if(!token){outcomes.push({platform:"meta",status:"missing_server_token"});return}
      const user_data:any={ph:[hash(normalizePhone(order.customer_phone))],client_user_agent:ua};
      if(ip)user_data.client_ip_address=ip;if(fbp)user_data.fbp=fbp;if(fbc)user_data.fbc=fbc;
-     const response=await fetch("https://graph.facebook.com/"+(process.env.META_GRAPH_API_VERSION||"v22.0")+"/"+encodeURIComponent(item.pixel_id)+"/events?access_token="+encodeURIComponent(token),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({data:[{event_name:"Purchase",event_time:now,event_id:eventId,event_source_url:pageUrl,action_source:"website",user_data,custom_data:{currency,value,order_id:order.id}}]})});
+     const response=await fetch("https://graph.facebook.com/"+(process.env.META_GRAPH_API_VERSION||"v25.0")+"/"+encodeURIComponent(item.pixel_id)+"/events?access_token="+encodeURIComponent(token),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({data:[{event_name:"Purchase",event_time:now,event_id:eventId,event_source_url:pageUrl,action_source:"website",user_data,custom_data:{currency,value,order_id:order.id}}]})});
      outcomes.push({platform:"meta",status:response.ok?"sent":"provider_error"});return;
     }
     if(item.platform==="tiktok"){
      const token=process.env.TIKTOK_EVENTS_API_ACCESS_TOKEN;
      if(!token){outcomes.push({platform:"tiktok",status:"missing_server_token"});return}
      const user:any={external_id:hash(normalizePhone(order.customer_phone)),user_agent:ua};if(ip)user.ip=ip;
-     const response=await fetch("https://business-api.tiktok.com/open_api/v1.3/event/track/",{method:"POST",headers:{"content-type":"application/json","Access-Token":token},body:JSON.stringify({pixel_code:item.pixel_id,event:"CompletePayment",event_id: eventId,event_time:now,user,properties:{currency,value,order_id:order.id},page:{url:pageUrl}})});
+     const response=await fetch("https://business-api.tiktok.com/open_api/v1.3/event/track/",{method:"POST",headers:{"content-type":"application/json","Access-Token":token},body:JSON.stringify({event_source:"web",event_source_id:item.pixel_id,data:[{event:"CompletePayment",event_time:now,event_id:eventId,user,properties:{currency,value,order_id:order.id},page:{url:pageUrl}}]})});
      outcomes.push({platform:"tiktok",status:response.ok?"sent":"provider_error"});return;
     }
     if(item.platform==="ga4"){
      const secret=process.env.GA4_API_SECRET;
      if(!secret||!clientId){outcomes.push({platform:"ga4",status:!secret?"missing_server_secret":"missing_client_id"});return}
-     const response=await fetch("https://www.google-analytics.com/mp/collect?measurement_id="+encodeURIComponent(item.pixel_id)+"&api_secret="+encodeURIComponent(secret),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({client_id:clientId,events:[{name:"purchase",params:{transaction_id:order.id,value,currency,engagement_time_msec:1,event_id:eventId}}]})});
+     const response=await fetch("https://www.google-analytics.com/mp/collect?measurement_id="+encodeURIComponent(item.pixel_id)+"&api_secret="+encodeURIComponent(secret),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({client_id:clientId,events:[{name:"purchase",params:{transaction_id:order.id,value,currency,engagement_time_msec:1,transaction_id:order.id,event_id:eventId}}]})});
      outcomes.push({platform:"ga4",status:response.ok?"sent":"provider_error"});return;
     }
     if(item.platform==="google_ads")outcomes.push({platform:"google_ads",status:"server_api_requires_gclid_oauth_setup"});
    }catch{outcomes.push({platform:item.platform,status:"request_failed"})}
   }));
-  return NextResponse.json({ok:true,results:outcomes});
+  await supabase.from("pixel_server_events").update({results:outcomes,processed_at:new Date().toISOString()}).eq("event_id",eventId);\n  return NextResponse.json({ok:true,results:outcomes});
  }catch{return NextResponse.json({error:"Unable to process server-side event"},{status:500})}
 }
