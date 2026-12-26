@@ -2,7 +2,8 @@
 import {useEffect,useMemo,useState} from "react";
 import {use} from "react";
 import {getSupabaseClient} from "@/lib/supabase";
-type Page={id:string;owner_id:string;title:string;content:Record<string,unknown>};\ntype DeliveryZone={id:string;name:string;charge:number};
+type Page={id:string;owner_id:string;title:string;content:Record<string,unknown>};
+type DeliveryZone={id:string;name:string;charge:number};
 type PaymentMethod="cod"|"bkash"|"nagad"|"bank";
 type Product={id:string;name:string;imageUrl?:string;price:string;variants:{id:string;name:string;price:string}[]};
 type CartLine={selected:boolean;variantId:string;quantity:number};
