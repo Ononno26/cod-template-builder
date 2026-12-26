@@ -28,7 +28,7 @@ export async function POST(request:NextRequest){
    const credentials=JSON.parse(decryptPixelSecret(stored.secret_ciphertext)) as {apiKey:string;secretKey:string};
    const response=await fetch("https://portal.packzy.com/api/v1/get_balance",{headers:{"Api-Key":credentials.apiKey,"Secret-Key":credentials.secretKey,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(15000)});
    const payload=await response.json().catch(()=>({}));
-   if(!response.ok||Number(payload.status)>=400)return NextResponse.json({error:"Steadfast API connection failed. API Key ও Secret Key যাচাই করুন।"},{status:400});
+   if(!response.ok||Number(payload.status)!==200||payload.current_balance===undefined)return NextResponse.json({error:"Steadfast API connection failed. API Key ও Secret Key যাচাই করুন।"},{status:400});
    return NextResponse.json({ok:true,balance:payload});
   }
   const apiKey=String(body.apiKey||"").trim(),secretKey=String(body.secretKey||"").trim();
