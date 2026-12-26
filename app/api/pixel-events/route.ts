@@ -1,0 +1,66 @@
+import {NextRequest,NextResponse} from "next/server";
+import {createClient} from "@supabase/supabase-js";
+import {createHash} from "node:crypto";
+export const runtime="nodejs";
+type Integration={platform:string;pixel_id:string|null;conversion_label:string|null;browser_enabled:boolean;server_enabled:boolean};
+const hash=(value:string)=>createHash("sha256").update(value).digest("hex");
+const normalizePhone=(value:string)=>value.replace(/\D/g,"").replace(/^0/,"88");
+export async function POST(request:NextRequest){
+ try{
+  const body=await request.json();
+  const orderId=String(body.order_id||"");
+  const eventId=String(body.event_id||"");
+  if(!/^[0-9a-f-]{36}$/i.test(orderId)||!/^[a-zA-Z0-9_-]{8,100}$/.test(eventId))return NextResponse.json({error:"Invalid event reference"},{status:400});
+  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!url||!serviceKey)return NextResponse.json({error:"Server-side tracking is not configured"},{status:503});
+  const supabase=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const [{data:order,error:orderError},{data:integrations,error:integrationError}]=await Promise.all([
+   supabase.from("cod_orders").select("id,customer_name,customer_phone,total_amount,landing_page_id,created_at").eq("id",orderId).maybeSingle(),
+   supabase.from("pixel_integrations").select("platform,pixel_id,conversion_label,browser_enabled,server_enabled").eq("server_enabled",true)
+  ]);
+  if(orderError||!order)return NextResponse.json({error:"Order not found"},{status:404});
+  if(integrationError)return NextResponse.json({error:"Pixel configuration unavailable"},{status:500});
+  const active=(integrations||[]) as Integration[];
+  const value=Number(order.total_amount||0);
+  const currency="BDT";
+  const now=Math.floor(Date.now()/1000);
+  const forwarded=request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ip=forwarded||request.headers.get("x-real-ip")||"";
+  const ua=request.headers.get("user-agent")||"";
+  const cookie=request.headers.get("cookie")||"";
+  const getCookie=(name:string)=>cookie.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="))?.slice(name.length+1)||"";
+  const fbp=getCookie("_fbp"),fbc=getCookie("_fbc");
+  const clientId=String(body.client_id||"").slice(0,120);
+  const pageUrl=String(body.page_url||"").slice(0,1000);
+  const outcomes:{platform:string;status:string}[]=[];
+  await Promise.all(active.map(async item=>{
+   if(!item.pixel_id)return;
+   try{
+    if(item.platform==="meta"){
+     const token=process.env.META_CONVERSIONS_API_ACCESS_TOKEN;
+     if(!token){outcomes.push({platform:"meta",status:"missing_server_token"});return}
+     const user_data:any={ph:[hash(normalizePhone(order.customer_phone))],client_user_agent:ua};
+     if(ip)user_data.client_ip_address=ip;if(fbp)user_data.fbp=fbp;if(fbc)user_data.fbc=fbc;
+     const response=await fetch("https://graph.facebook.com/"+(process.env.META_GRAPH_API_VERSION||"v22.0")+"/"+encodeURIComponent(item.pixel_id)+"/events?access_token="+encodeURIComponent(token),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({data:[{event_name:"Purchase",event_time:now,event_id:eventId,event_source_url:pageUrl,action_source:"website",user_data,custom_data:{currency,value,order_id:order.id}}]})});
+     outcomes.push({platform:"meta",status:response.ok?"sent":"provider_error"});return;
+    }
+    if(item.platform==="tiktok"){
+     const token=process.env.TIKTOK_EVENTS_API_ACCESS_TOKEN;
+     if(!token){outcomes.push({platform:"tiktok",status:"missing_server_token"});return}
+     const user:any={external_id:hash(normalizePhone(order.customer_phone)),user_agent:ua};if(ip)user.ip=ip;
+     const response=await fetch("https://business-api.tiktok.com/open_api/v1.3/event/track/",{method:"POST",headers:{"content-type":"application/json","Access-Token":token},body:JSON.stringify({pixel_code:item.pixel_id,event:"CompletePayment",event_id: eventId,event_time:now,user,properties:{currency,value,order_id:order.id},page:{url:pageUrl}})});
+     outcomes.push({platform:"tiktok",status:response.ok?"sent":"provider_error"});return;
+    }
+    if(item.platform==="ga4"){
+     const secret=process.env.GA4_API_SECRET;
+     if(!secret||!clientId){outcomes.push({platform:"ga4",status:!secret?"missing_server_secret":"missing_client_id"});return}
+     const response=await fetch("https://www.google-analytics.com/mp/collect?measurement_id="+encodeURIComponent(item.pixel_id)+"&api_secret="+encodeURIComponent(secret),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({client_id:clientId,events:[{name:"purchase",params:{transaction_id:order.id,value,currency,engagement_time_msec:1,event_id:eventId}}]})});
+     outcomes.push({platform:"ga4",status:response.ok?"sent":"provider_error"});return;
+    }
+    if(item.platform==="google_ads")outcomes.push({platform:"google_ads",status:"server_api_requires_gclid_oauth_setup"});
+   }catch{outcomes.push({platform:item.platform,status:"request_failed"})}
+  }));
+  return NextResponse.json({ok:true,results:outcomes});
+ }catch{return NextResponse.json({error:"Unable to process server-side event"},{status:500})}
+}
