@@ -13,7 +13,7 @@ export default function StoreDashboardPage(){
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [store,setStore]=useState<StoreRow|null>(null),[products,setProducts]=useState<ProductRow[]>([]);
  const [userId,setUserId]=useState("");
- const [name,setName]=useState(""),[slug,setSlug]=useState(""),[tagline,setTagline]=useState("");
+ const [name,setName]=useState("Palicion"),[slug,setSlug]=useState("palicion"),[tagline,setTagline]=useState("Wear Comfort With Quality!");
  const [productName,setProductName]=useState(""),[productSlug,setProductSlug]=useState(""),[price,setPrice]=useState(""),[compare,setCompare]=useState(""),[image,setImage]=useState(""),[variant,setVariant]=useState("Standard"),[stock,setStock]=useState("0");
  const load=useCallback(async()=>{
   setLoading(true);setError("");
@@ -28,7 +28,7 @@ export default function StoreDashboardPage(){
   finally{setLoading(false)}
  },[router]);
  useEffect(()=>{void load()},[load]);
- const createStore=async(e:React.FormEvent)=>{e.preventDefault();if(!userId)return;setSaving(true);setError("");try{const {error}=await getSupabaseClient().from("seller_stores").insert({owner_id:userId,slug:slugify(slug||name),store_name:name.trim(),tagline:tagline.trim(),theme:{primary:"#0f766e",accent:"#f59e0b",font:"Noto Sans Bengali"},settings:{currency:"BDT",payment_methods:["cod","bkash","nagad"]}});if(error)throw error;setNotice("আপনার স্টোর তৈরি হয়েছে।");await load()}catch(e){setError(e instanceof Error?e.message:"স্টোর তৈরি করা যায়নি।")}finally{setSaving(false)}};
+ const createStore=async(e:React.FormEvent)=>{e.preventDefault();if(!userId)return;setSaving(true);setError("");try{const {error}=await getSupabaseClient().from("seller_stores").insert({owner_id:userId,slug:slugify(slug||name),store_name:name.trim(),tagline:tagline.trim(),theme:{primary:"#111827",accent:"#b91c1c",font:"Arial"},settings:{currency:"BDT",payment_methods:["cod","bkash","nagad"]}});if(error)throw error;setNotice("আপনার স্টোর তৈরি হয়েছে।");await load()}catch(e){setError(e instanceof Error?e.message:"স্টোর তৈরি করা যায়নি।")}finally{setSaving(false)}};
  const saveStore=async(e:React.FormEvent)=>{e.preventDefault();if(!store)return;setSaving(true);setError("");try{const {error}=await getSupabaseClient().from("seller_stores").update({store_name:name.trim(),slug:slugify(slug),tagline:tagline.trim(),updated_at:new Date().toISOString()}).eq("id",store.id);if(error)throw error;setNotice("স্টোর সেটিংস সংরক্ষণ হয়েছে।");await load()}catch(e){setError(e instanceof Error?e.message:"সেটিংস সংরক্ষণ করা যায়নি।")}finally{setSaving(false)}};
  const togglePublish=async()=>{if(!store)return;setSaving(true);setError("");try{const {error}=await getSupabaseClient().from("seller_stores").update({is_published:!store.is_published,updated_at:new Date().toISOString()}).eq("id",store.id);if(error)throw error;setNotice(!store.is_published?"স্টোর প্রকাশ করা হয়েছে।":"স্টোর আনপাবলিশ করা হয়েছে।");await load()}catch(e){setError(e instanceof Error?e.message:"স্টোরের স্ট্যাটাস পরিবর্তন করা যায়নি।")}finally{setSaving(false)}};
  const addProduct=async(e:React.FormEvent)=>{e.preventDefault();if(!store)return;setSaving(true);setError("");try{
