@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
-import {BarChart3,CheckCircle2,ExternalLink,LoaderCircle,RefreshCw,Save,ScanEye} from "lucide-react";
+import {BarChart3,ExternalLink,LoaderCircle,RefreshCw,Save,ScanEye} from "lucide-react";
 import {getSupabaseClient} from "@/lib/supabase";
 type Pixel={id:string;platform:string;display_name:string;pixel_id:string|null;conversion_label:string|null;is_enabled:boolean;updated_at:string};
 const help:Record<string,string>={meta:"Meta Events Manager → Data Sources → Pixel ID",tiktok:"TikTok Ads Manager → Tools → Events → Web Events → Pixel ID",ga4:"Google Analytics → Admin → Data Streams → Measurement ID",google_ads:"Google Ads → Goals → Conversions → Conversion ID"};
