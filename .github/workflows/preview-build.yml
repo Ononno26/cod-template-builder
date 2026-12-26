@@ -1,0 +1,30 @@
+name: Preview Build Verification
+
+on:
+  push:
+    branches:
+      - feature/landing-page-editor-v1
+  pull_request:
+    branches:
+      - feature/landing-page-editor-v1
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
