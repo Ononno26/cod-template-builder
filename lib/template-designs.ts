@@ -37,11 +37,18 @@ const offerLayouts = ["rounded-none","rounded-2xl","rounded-full","rounded-xl bo
 const orderLayouts = ["rounded-none","rounded-2xl","rounded-t-3xl","rounded-xl border-2","rounded-lg shadow-inner"];
 const imageLayouts = ["rounded-none","rounded-2xl","rounded-full","rounded-[2rem]","rounded-xl","rounded-lg","rounded-[3rem_0_3rem_0]","rounded-[0_2rem_0_2rem]","rounded-full","rounded-3xl"];
 const slugs = [
-"single-product-cod","premium-product-showcase","problem-solution-product","before-after-product","feature-focus-landing","product-review-landing","one-click-order-page","product-comparison","new-arrival-product","gift-product-landing",
-"combo-bundle-offer","buy-1-get-1","family-pack-bundle","kitchen-combo-set","home-essentials-bundle","tiered-quantity-offer","limited-time-flash-sale","mega-discount-landing","festival-sale-page","clearance-sale","weekend-deal",
-"video-sales-vsl","short-reel-product-page","video-testimonial-page","demo-how-it-works","creator-review-landing","home-service-booking","appointment-booking","repair-service-landing","consultation-booking",
-"course-enrollment","workshop-registration","digital-product-sales","ebook-sales-page","fashion-collection","beauty-product-store","gadget-product-store","kitchen-home-store","furniture-product-page","grocery-order-page",
-"real-estate-lead-page","property-booking-page","restaurant-food-order","cloud-kitchen-landing","event-ticket-landing","local-business-lead","whatsapp-order-landing","cod-trust-builder","pre-order-launch","multi-variant-product"
+  "single-product-cod",
+  "premium-product-showcase",
+  "problem-solution-product",
+  "before-after-product",
+  "feature-focus-landing",
+  "product-review-landing",
+  "one-click-order-page",
+  "product-comparison",
+  "new-arrival-product",
+  "gift-product-landing",
+  "combo-bundle-offer",
+  "multi-variant-product"
 ];
 
 export function getTemplateDesign(slug?:string):TemplateDesign {
