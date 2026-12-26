@@ -29,3 +29,16 @@ grant insert, update, delete on public.pixel_integrations to authenticated;
 insert into public.pixel_integrations (platform,display_name)
 values ('meta','Meta Pixel'),('tiktok','TikTok Pixel'),('ga4','Google Analytics 4'),('google_ads','Google Ads Conversion')
 on conflict (platform) do nothing;
+
+create table if not exists public.pixel_server_events (
+ id uuid primary key default gen_random_uuid(),
+ event_id text not null unique,
+ order_id uuid not null references public.cod_orders(id) on delete cascade,
+ event_name text not null,
+ results jsonb,
+ created_at timestamptz not null default now(),
+ processed_at timestamptz
+);
+alter table public.pixel_server_events enable row level security;
+revoke all on public.pixel_server_events from anon, authenticated;
+grant all on public.pixel_server_events to service_role;
