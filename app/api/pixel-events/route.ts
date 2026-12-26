@@ -21,6 +21,9 @@ export async function POST(request:NextRequest){
   ]);
   if(orderError||!order)return NextResponse.json({error:"Order not found"},{status:404});
   if(integrationError)return NextResponse.json({error:"Pixel configuration unavailable"},{status:500});
+  const {error:dedupeError}=await supabase.from("pixel_server_events").insert({event_id:eventId,order_id:order.id,event_name:"Purchase"});
+  if(dedupeError?.code==="23505")return NextResponse.json({ok:true,duplicate:true});
+  if(dedupeError)return NextResponse.json({error:"Could not register conversion event"},{status:500});
   const active=(integrations||[]) as Integration[];
   const value=Number(order.total_amount||0);
   const currency="BDT";
