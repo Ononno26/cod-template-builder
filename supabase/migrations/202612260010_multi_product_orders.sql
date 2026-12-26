@@ -59,9 +59,13 @@ create trigger cod_order_items_set_pricing before insert on public.cod_order_ite
 for each row execute function public.set_cod_order_item_pricing();
 
 create or replace function public.create_cod_order_items()
-returns trigger language plpgsql security invoker set search_path='' as $$
-declare v_item jsonb;
+returns trigger language plpgsql security definer set search_path='' as $
+declare v_item jsonb; v_owner uuid; v_status text;
 begin
+  select p.owner_id,p.status into v_owner,v_status from public.seller_landing_pages p where p.id=new.landing_page_id;
+  if v_owner is null or v_owner<>new.seller_id or v_status<>'published' then
+    raise exception 'Published landing page not found for this seller';
+  end if;
   if jsonb_typeof(new.order_items_payload)<>'array' or jsonb_array_length(new.order_items_payload)=0 then
     raise exception 'At least one order item is required';
   end if;
@@ -72,8 +76,9 @@ begin
       coalesce(v_item->>'productName','Product'),nullif(v_item->>'variantName',''),
       greatest(1,least(100,coalesce((v_item->>'quantity')::integer,1))),0);
   end loop;
+  update public.cod_orders o set total_amount=coalesce((select sum(i.line_total) from public.cod_order_items i where i.order_id=new.id),0)+new.delivery_charge where o.id=new.id;
   return new;
-end $$;
+end $;
 revoke all on function public.create_cod_order_items() from public;
 drop trigger if exists cod_orders_create_items on public.cod_orders;
 create trigger cod_orders_create_items after insert on public.cod_orders
