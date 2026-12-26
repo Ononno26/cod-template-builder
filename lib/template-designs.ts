@@ -6,10 +6,10 @@ export type TemplateDesign = {
   order:string; productCard:string; button:string; radius:string; eyebrow:string; layout:number;
 };
 
-const palettes = [
- ["#0f766e","#ccfbf1","#f0fdfa"],["#1e3a8a","#dbeafe","#eff6ff"],["#be123c","#ffe4e6","#fff1f2"],["#365314","#ecfccb","#f7fee7"],["#7c2d12","#ffedd5","#fff7ed"],
- ["#6d28d9","#ede9fe","#f5f3ff"],["#0e7490","#cffafe","#ecfeff"],["#9f1239","#fce7f3","#fdf2f8"],["#334155","#e2e8f0","#f8fafc"],["#854d0e","#fef9c3","#fefce8"],
-];
+const palettes = Array.from({length:50},(_,i)=>{
+ const hue=Math.round((i*137.508)%360);
+ return [`hsl(${hue} 72% 34%)`,`hsl(${hue} 85% 93%)`,`hsl(${hue} 65% 98%)`];
+});
 const heroLayouts = [
  "text-center","text-left","text-center","text-left","text-center","text-center","text-left","text-center","text-left","text-center",
  "text-center","text-left","text-center","text-left","text-center","text-center","text-left","text-center","text-left","text-center",
