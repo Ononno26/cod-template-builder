@@ -1,0 +1,1 @@
+import type {Metadata} from "next";import "./globals.css";export const metadata:Metadata={title:"COD Template Studio | Landing Page Templates",description:"বাংলাদেশি ই-কমার্স ও ক্যাশ অন ডেলিভারি সেলারদের জন্য ৫০টি ল্যান্ডিং পেজ টেমপ্লেট।"};export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="bn"><body>{children}</body></html>}
