@@ -6,9 +6,12 @@ export type TemplateDesign = {
   order:string; productCard:string; button:string; radius:string; eyebrow:string; layout:number;
 };
 
+const darkIndexes=[3,6,16,17,20,22,25,30,36,40,44,47];
 const palettes = Array.from({length:50},(_,i)=>{
  const hue=Math.round((i*137.508)%360);
- return [`hsl(${hue} 72% 34%)`,`hsl(${hue} 85% 93%)`,`hsl(${hue} 65% 98%)`];
+ return darkIndexes.includes(i)
+  ? [`hsl(${hue} 70% 48%)`,`hsl(${hue} 38% 24%)`,`hsl(${hue} 35% 13%)`]
+  : [`hsl(${hue} 72% 34%)`,`hsl(${hue} 85% 93%)`,`hsl(${hue} 65% 98%)`];
 });
 const heroLayouts = [
  "text-center","text-left","text-center","text-left","text-center","text-center","text-left","text-center","text-left","text-center",
@@ -45,7 +48,7 @@ export function getTemplateDesign(slug?:string):TemplateDesign {
  const index=Math.max(0,slugs.indexOf(slug||""));
  const palette=palettes[index%palettes.length];
  const layout=index;
- const isDark=[3,6,16,17,20,22,25,30,36,40,44,47].includes(index);
+ const isDark=darkIndexes.includes(index);
  return {
   index,slug:slugs[index]||"single-product-cod",accent:palette[0],accentSoft:palette[1],canvas:palette[2],
   hero: isDark?"text-white":"text-slate-900",
