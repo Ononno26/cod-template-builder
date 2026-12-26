@@ -2,15 +2,15 @@
 import {useEffect} from "react";
 export type PixelIntegration={platform:string;pixel_id:string|null;conversion_label:string|null;is_enabled:boolean};
 declare global{interface Window{fbq?:any;ttq?:any;gtag?:any;dataLayer?:any[]}}
-export function trackPixelEvent(event:"InitiateCheckout"|"Purchase",value?:number){
+export function trackPixelEvent(event:"InitiateCheckout"|"Purchase",value?:number,eventId?:string){
  if(typeof window==="undefined")return;
  const amount=Number(value||0);
- if(window.fbq){if(event==="Purchase")window.fbq("track","Purchase",{value:amount,currency:"BDT"});else window.fbq("track","InitiateCheckout")}
- if(window.ttq){if(event==="Purchase")window.ttq.track("CompletePayment",{value:amount,currency:"BDT"});else window.ttq.track("InitiateCheckout")}
- if(window.gtag){if(event==="Purchase")window.gtag("event","purchase",{value:amount,currency:"BDT"});else window.gtag("event","begin_checkout")}
+ if(window.fbq){if(event==="Purchase")window.fbq("track","Purchase",{value:amount,currency:"BDT"},{eventID:eventId});else window.fbq("track","InitiateCheckout",{}, {eventID:eventId})}
+ if(window.ttq){if(event==="Purchase")window.ttq.track("CompletePayment",{value:amount,currency:"BDT",event_id:eventId});else window.ttq.track("InitiateCheckout",{event_id:eventId})}
+ if(window.gtag){if(event==="Purchase")window.gtag("event","purchase",{value:amount,currency:"BDT",transaction_id:eventId,event_id:eventId});else window.gtag("event","begin_checkout",{event_id:eventId})}
  const config=(window as any).__codPixelConfig as PixelIntegration[]|undefined;
  const ads=config?.find(x=>x.platform==="google_ads"&&x.is_enabled&&x.pixel_id&&x.conversion_label);
- if(event==="Purchase"&&ads&&window.gtag)window.gtag("event","conversion",{send_to:ads.pixel_id+"/"+ads.conversion_label,value:amount,currency:"BDT"});
+ if(event==="Purchase"&&ads&&window.gtag)window.gtag("event","conversion",{send_to:ads.pixel_id+"/"+ads.conversion_label,value:amount,currency:"BDT",transaction_id:eventId});
 }
 export default function MarketingPixelTracker({integrations}:{integrations:PixelIntegration[]}){
  useEffect(()=>{
@@ -28,4 +28,13 @@ export default function MarketingPixelTracker({integrations}:{integrations:Pixel
   return()=>{};
  },[integrations]);
  return null;
+}
+
+export function getPixelBrowserContext(){
+ if(typeof window==="undefined")return {};
+ const cookies=document.cookie.split(";").map(x=>x.trim());
+ const get=(name:string)=>cookies.find(x=>x.startsWith(name+"="))?.slice(name.length+1)||"";
+ const ga=get("_ga");
+ const match=ga.match(/^GA\\d+\\.\\d+\\.(.+)$/);
+ return {client_id:match?.[1]||"",fbp:get("_fbp"),fbc:get("_fbc"),page_url:window.location.href};
 }
