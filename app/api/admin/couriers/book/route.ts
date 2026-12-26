@@ -22,11 +22,11 @@ export async function POST(request:NextRequest){
   if(!providerConfig?.is_enabled)return NextResponse.json({error:"Admin Courier Integration থেকে Steadfast Enable করুন।"},{status:409});
   let order:any,items:any[]=[];
   if(source==="cod_orders"){
-   const {data,error}=await db.from("cod_orders").select("id,customer_name,customer_phone,customer_address,total_amount,payment_method,order_items_payload,status").eq("id",orderId).maybeSingle();
+   const {data,error}=await db.from("cod_orders").select("id,customer_name,customer_phone,customer_address,total_amount,payment_method,order_items_payload,status,courier_tracking_id").eq("id",orderId).maybeSingle();
    if(error||!data)return NextResponse.json({error:"Order পাওয়া যায়নি।"},{status:404});
    order=data;items=Array.isArray(data.order_items_payload)?data.order_items_payload:[];
   }else{
-   const {data,error}=await db.from("store_orders").select("id,order_number,customer_name,customer_phone,customer_address,total_amount,payment_method,customer_note,status,store_order_items(product_name,variant_name,quantity)").eq("id",orderId).maybeSingle();
+   const {data,error}=await db.from("store_orders").select("id,order_number,customer_name,customer_phone,customer_address,total_amount,payment_method,customer_note,status,courier_tracking_id,store_order_items(product_name,variant_name,quantity)").eq("id",orderId).maybeSingle();
    if(error||!data)return NextResponse.json({error:"Store order পাওয়া যায়নি।"},{status:404});
    order=data;items=data.store_order_items||[];
   }
@@ -59,7 +59,7 @@ export async function POST(request:NextRequest){
    const courierStatus=String(consignment.status||"in_review");
    const {data:provider}=await db.from("courier_integrations").select("tracking_url_template").eq("provider","steadfast").maybeSingle();
    const trackingTemplate=String(provider?.tracking_url_template||"");
-   const trackingUrl=consignment.tracking_url?String(consignment.tracking_url):trackingTemplate?trackingTemplate.replace("{tracking_id}",encodeURIComponent(trackingCode||trackingId)):null;
+   const trackingUrl=consignment.tracking_url?String(consignment.tracking_url):trackingTemplate?trackingTemplate.replace("{tracking_id}",encodeURIComponent(trackingId)):null;
    const {error:saveError}=await db.from("courier_shipments").update({consignment_id:trackingId,tracking_code:trackingCode,delivery_status:courierStatus,raw_response:payload,last_error:null,booked_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("order_source",source).eq("order_id",orderId).eq("provider","steadfast");
    if(saveError)throw new Error("Parcel created but shipment record update failed. Contact support before retrying.");
    const table=source==="cod_orders"?"cod_orders":"store_orders";
