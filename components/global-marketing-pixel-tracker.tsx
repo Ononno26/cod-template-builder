@@ -12,5 +12,5 @@ export default function GlobalMarketingPixelTracker(){
   void getSupabaseClient().from("pixel_integrations").select("platform,pixel_id,conversion_label,browser_enabled,server_enabled").eq("browser_enabled",true).not("pixel_id","is",null).then(({data})=>{if(active)setIntegrations((data||[]) as PixelIntegration[])});
   return()=>{active=false};
  },[pathname]);
- return <MarketingPixelTracker integrations={integrations}/>;
+ return <MarketingPixelTracker key={pathname} integrations={integrations}/>;
 }
