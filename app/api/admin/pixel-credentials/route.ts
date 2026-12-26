@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
-import {encryptPixelSecret} from "@/lib/pixel-credentials";
+import {decryptPixelSecret,encryptPixelSecret} from "@/lib/pixel-credentials";
 export const runtime="nodejs";
 async function adminClient(request:NextRequest){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -23,6 +23,20 @@ export async function POST(request:NextRequest){
  const result=await adminClient(request);if("error" in result)return result.error;
  try{
   const body=await request.json();
+  if(body.action==="test"){
+   const [{data:secret},{data:pixel}]=await Promise.all([
+    result.db.from("pixel_provider_secrets").select("secret_ciphertext").eq("platform","meta").maybeSingle(),
+    result.db.from("pixel_integrations").select("pixel_id").eq("platform","meta").maybeSingle()
+   ]);
+   if(!secret?.secret_ciphertext||!pixel?.pixel_id)return NextResponse.json({error:"Meta token এবং Pixel ID আগে সংরক্ষণ করুন।"},{status:400});
+   try{
+    const token=decryptPixelSecret(secret.secret_ciphertext);
+    const response=await fetch("https://graph.facebook.com/"+(process.env.META_GRAPH_API_VERSION||"v25.0")+"/"+encodeURIComponent(pixel.pixel_id)+"?fields=id&access_token="+encodeURIComponent(token));
+    const payload=await response.json();
+    if(!response.ok)return NextResponse.json({error:"Meta API connection failed. Token permission ও Pixel access যাচাই করুন।"},{status:400});
+    return NextResponse.json({ok:true,pixelId:payload.id||pixel.pixel_id});
+   }catch{return NextResponse.json({error:"Meta credential decrypt বা API test করা যায়নি।"},{status:500})}
+  }
   const accessToken=String(body.accessToken||"").trim();
   if(accessToken.length<20||accessToken.length>4096)return NextResponse.json({error:"Valid Meta Conversions API access token দিন।"},{status:400});
   const ciphertext=encryptPixelSecret(accessToken);
