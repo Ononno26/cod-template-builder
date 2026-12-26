@@ -18,6 +18,8 @@ export async function POST(request:NextRequest){
   const {data:secret,error:secretError}=await db.from("courier_provider_secrets").select("secret_ciphertext").eq("provider","steadfast").maybeSingle();
   if(secretError||!secret?.secret_ciphertext)return NextResponse.json({error:"Steadfast API Key ও Secret Key আগে সেট করুন।"},{status:400});
   const credentials=JSON.parse(decryptPixelSecret(secret.secret_ciphertext)) as {apiKey:string;secretKey:string};
+  const {data:providerConfig}=await db.from("courier_integrations").select("is_enabled").eq("provider","steadfast").maybeSingle();
+  if(!providerConfig?.is_enabled)return NextResponse.json({error:"Admin Courier Integration থেকে Steadfast Enable করুন।"},{status:409});
   let order:any,items:any[]=[];
   if(source==="cod_orders"){
    const {data,error}=await db.from("cod_orders").select("id,customer_name,customer_phone,customer_address,total_amount,payment_method,order_items_payload,status").eq("id",orderId).maybeSingle();
@@ -36,6 +38,8 @@ export async function POST(request:NextRequest){
   const invoice=(source==="cod_orders"?"COD-":"WEB-")+orderId.replace(/-/g,"").toUpperCase();
   const {data:existing}=await db.from("courier_shipments").select("consignment_id,tracking_code,delivery_status").eq("order_source",source).eq("order_id",orderId).eq("provider","steadfast").maybeSingle();
   if(existing?.consignment_id)return NextResponse.json({ok:true,alreadyBooked:true,shipment:existing});
+  if(existing?.delivery_status==="booking")return NextResponse.json({error:"এই অর্ডারের courier booking ইতিমধ্যে processing হচ্ছে। কিছুক্ষণ পর Refresh করুন।"},{status:409});
+  if(existing?.delivery_status==="booking_unknown")return NextResponse.json({error:"আগের booking request-এর উত্তর পাওয়া যায়নি। Steadfast Merchant Panel-এ invoice যাচাই না করে আবার বুক করবেন না।"},{status:409});
   const itemDescription=items.map(item=>[item.product_name||item.name,item.variant_name,item.quantity?("x"+item.quantity):""].filter(Boolean).join(" ")).join(", ").slice(0,240);
   const codAmount=["cod","cash_on_delivery"].includes(String(order.payment_method||"").toLowerCase())?Math.max(0,Math.round(Number(order.total_amount||0))):0;
   const {error:reserveError}=await db.from("courier_shipments").upsert({order_source:source,order_id:orderId,provider:"steadfast",invoice,delivery_status:"booking",last_error:null,updated_at:new Date().toISOString()},{onConflict:"order_source,order_id,provider"});
