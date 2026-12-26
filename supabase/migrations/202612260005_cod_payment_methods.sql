@@ -11,7 +11,7 @@ begin
  v_delivery_text:=regexp_replace(translate(coalesce(v_page.content->>'deliveryCharge','80'),'০১২৩৪৫৬৭৮৯','0123456789'),'[^0-9.]','','g');
  if nullif(v_price_text,'') is null or nullif(v_delivery_text,'') is null then raise exception 'পণ্যের মূল্য বা ডেলিভারি চার্জ সঠিক নয়।'; end if;
  v_methods:=v_page.content->'paymentMethods';
- if jsonb_typeof(v_methods) <> 'array' or jsonb_array_length(v_methods)=0 then new.payment_method:='cod';
+ if coalesce(jsonb_typeof(v_methods),'') <> 'array' or jsonb_array_length(v_methods)=0 then new.payment_method:='cod';
  elsif not exists(select 1 from jsonb_array_elements_text(v_methods) m where m=new.payment_method) then raise exception 'নির্বাচিত পেমেন্ট পদ্ধতি এই Seller চালু করেননি।'; end if;
  new.seller_id:=v_page.owner_id; new.unit_price:=v_price_text::numeric; new.delivery_charge:=v_delivery_text::numeric; new.status:='pending'; return new;
 end; $$;
