@@ -2,12 +2,16 @@
 import {useEffect} from "react";
 export type PixelIntegration={platform:string;pixel_id:string|null;conversion_label:string|null;browser_enabled:boolean;server_enabled:boolean};
 declare global{interface Window{fbq?:any;ttq?:any;gtag?:any;dataLayer?:any[]}}
-export function trackPixelEvent(event:"InitiateCheckout"|"Purchase",value?:number,eventId?:string,transactionId?:string){
+export type MarketingEvent="PageView"|"ViewContent"|"Search"|"AddToCart"|"InitiateCheckout"|"AddPaymentInfo"|"Purchase"|"Lead";
+export function trackPixelEvent(event:MarketingEvent,value?:number,eventId?:string,transactionId?:string){
  if(typeof window==="undefined")return;
  const amount=Number(value||0);
- if(window.fbq){if(event==="Purchase")window.fbq("track","Purchase",{value:amount,currency:"BDT"},{eventID:eventId});else window.fbq("track","InitiateCheckout",{}, {eventID:eventId})}
- if(window.ttq){if(event==="Purchase")window.ttq.track("CompletePayment",{value:amount,currency:"BDT"},{event_id:eventId});else window.ttq.track("InitiateCheckout",{}, {event_id:eventId})}
- if(window.gtag){if(event==="Purchase")window.gtag("event","purchase",{value:amount,currency:"BDT",transaction_id:transactionId||eventId,event_id:eventId});else window.gtag("event","begin_checkout",{event_id:eventId})}
+ const metaParams:any={currency:"BDT"};if(value!==undefined)metaParams.value=amount;
+ if(window.fbq)window.fbq("track",event,metaParams,{eventID:eventId});
+ const tiktokNames:Record<MarketingEvent,string>={PageView:"PageView",ViewContent:"ViewContent",Search:"Search",AddToCart:"AddToCart",InitiateCheckout:"InitiateCheckout",AddPaymentInfo:"AddPaymentInfo",Purchase:"CompletePayment",Lead:"SubmitForm"};
+ if(window.ttq)window.ttq.track(tiktokNames[event],value===undefined?{}:{value:amount,currency:"BDT"},{event_id:eventId});
+ const gaNames:Record<MarketingEvent,string>={PageView:"page_view",ViewContent:"view_item",Search:"search",AddToCart:"add_to_cart",InitiateCheckout:"begin_checkout",AddPaymentInfo:"add_payment_info",Purchase:"purchase",Lead:"generate_lead"};
+ if(window.gtag)window.gtag("event",gaNames[event],{...(value===undefined?{}:{value:amount,currency:"BDT"}),transaction_id:transactionId||eventId,event_id:eventId});
  const config=(window as any).__codPixelConfig as PixelIntegration[]|undefined;
  const ads=config?.find(x=>x.platform==="google_ads"&&x.browser_enabled&&x.pixel_id&&x.conversion_label);
  if(event==="Purchase"&&ads&&window.gtag)window.gtag("event","conversion",{send_to:ads.pixel_id+"/"+ads.conversion_label,value:amount,currency:"BDT",transaction_id:transactionId||eventId});
