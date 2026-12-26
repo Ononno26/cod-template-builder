@@ -4,6 +4,7 @@ import Link from "next/link";
 import {ArrowLeft, Check, ChevronDown, ChevronUp, Eye, Monitor, Save, Smartphone, LogIn, LogOut, Cloud, Upload, Image as ImageIcon} from "lucide-react";
 import {templates} from "@/data/templates";
 import {getSupabaseClient} from "@/lib/supabase";
+import {getTemplateDesign} from "@/lib/template-designs";
 
 type SectionId = "hero" | "gallery" | "benefits" | "reviews" | "offer" | "order";
 type BlockId = "trust"|"payment"|"countdown"|"faq"|"beforeAfter"|"whatsapp"|"scarcity"|"freeDelivery"|"logoWall"|"video"|"spacer";
@@ -16,32 +17,30 @@ const sectionNames:Record<SectionId,string> = {hero:"Hero Section",gallery:"Prod
 const blockNames:Record<BlockId,string>={trust:"Trust Badges",payment:"Payment Badges",countdown:"Countdown",faq:"FAQ",beforeAfter:"Before / After",whatsapp:"WhatsApp Order",scarcity:"Stock Scarcity",freeDelivery:"Free Delivery Bar",logoWall:"Logo Wall",video:"Video",spacer:"Spacer"};
 
 function Preview({draft,device,templateSlug}:{draft:Draft;device:"mobile"|"desktop";templateSlug:string}) {
- const variants=["classic","premium","problem","before","features","reviews","quick","compare","arrival","gift"];
- const index=Math.max(0,templates.findIndex(t=>t.slug===templateSlug));const variant=variants[index]||"classic";
- const themes=["bg-teal-50","bg-[#f5f1e9]","bg-rose-50","bg-slate-950 text-white","bg-cyan-50","bg-orange-50","bg-teal-950 text-white","bg-slate-100","bg-green-50","bg-purple-50"];
- const accent=["#0f766e","#172554","#be123c","#84cc16","#0e7490","#c2410c","#0f766e","#334155","#15803d","#7e22ce"][index]||"#0f766e";
- const heroImage=<div className="mx-auto mt-5 flex aspect-square max-w-[260px] items-center justify-center overflow-hidden rounded-2xl border border-dashed bg-white p-4 shadow-sm" style={{borderColor:accent}}>{draft.imageUrl?<img src={draft.imageUrl} alt={draft.productName} className="h-full w-full object-contain"/>:<span className="text-center text-sm font-semibold text-slate-400">এখানে পণ্যের ছবি দেখাবে</span>}</div>;
- const button=<a href="#preview-order" className="mt-5 inline-flex rounded-xl px-7 py-3 text-sm font-bold text-white" style={{background:accent}}>{draft.cta}</a>;
- return <div className={"mx-auto overflow-hidden rounded-xl border bg-white shadow-sm "+(device==="mobile"?"max-w-[390px]":"w-full")}>
+ const design=getTemplateDesign(templateSlug);
+ const heroImage=<div className={"mx-auto flex aspect-square w-full max-w-[260px] items-center justify-center "+design.image} style={{borderColor:design.accent}}>{draft.imageUrl?<img src={draft.imageUrl} alt={draft.productName} className="h-full w-full object-contain"/>:<span className="text-center text-sm font-semibold text-slate-400">এখানে পণ্যের ছবি দেখাবে</span>}</div>;
+ const button=<a href="#preview-order" className={"mt-5 "+design.button} style={{background:design.accent}}>{draft.cta}</a>;
+ return <div className={"mx-auto overflow-hidden border bg-white shadow-xl "+(device==="mobile"?"max-w-[390px]":"w-full")+" "+design.radius} style={{borderColor:design.accent+"55"}}>
  {draft.sections.map(section=>{
-  if(section==="hero") return <section key={section} className={(themes[index]||themes[0])+" px-5 py-8 text-center"} style={index===3?{backgroundColor:"#0f172a"}:undefined}>
-   {variant==="premium"?<div className="border-b pb-3 text-left text-xs font-bold uppercase tracking-[.2em]">THE PREMIUM EDIT · COD</div>:null}
-   {variant==="problem"?<span className="inline-flex rounded-full bg-rose-200 px-3 py-1 text-xs font-bold text-rose-900">সমস্যার সহজ সমাধান</span>:null}
-   {variant==="before"?<p className="text-center text-xs font-bold uppercase tracking-widest text-lime-300">See the difference</p>:null}
-   {variant==="reviews"?<div className="text-amber-500">★★★★★</div>:null}
-   {variant==="arrival"?<span className="rounded-full bg-green-200 px-3 py-1 text-xs font-bold text-green-900">✦ JUST ARRIVED</span>:null}
-   {variant==="gift"?<div className="text-3xl">🎁</div>:null}
-   <div className={variant==="premium"||variant==="arrival"?"grid items-center gap-5 py-5 sm:grid-cols-2":"text-center"}>
-    <div><span className="inline-flex rounded-full px-3 py-1 text-[11px] font-bold" style={{background:accent+"20",color:accent}}>বিশেষ অফার · ক্যাশ অন ডেলিভারি</span><h2 className="mt-4 text-2xl font-black leading-snug sm:text-3xl">{draft.headline}</h2><p className="mt-3 text-sm leading-6 opacity-75">{draft.description}</p>{variant==="quick"||variant==="arrival"?<p className="mt-4 text-2xl font-black">৳{draft.price}</p>:null}{button}</div>
-    {heroImage}
+  if(section==="hero") return <section key={section} className={"relative overflow-hidden px-5 py-8 sm:px-8 sm:py-10 "+design.hero} style={{background:design.canvas}}>
+   <div className={"relative z-10 "+design.heroInner}>
+    <div className={design.layout%2===0?"text-center sm:text-left":"text-left"}>
+     <p className={"inline-flex rounded-full px-3 py-1 text-[10px] font-extrabold "+design.eyebrow} style={{background:design.accentSoft,color:design.accent}}>{draft.brandName} · ক্যাশ অন ডেলিভারি</p>
+     <h2 className={"mt-4 text-2xl font-black leading-tight sm:text-3xl "+(design.layout%3===0?"tracking-tight":"")}>{draft.headline}</h2>
+     <p className="mt-3 text-sm leading-6 opacity-75">{draft.description}</p>
+     {design.layout%4===0&&<p className="mt-4 text-2xl font-black" style={{color:design.accent}}>৳{draft.price}</p>}
+     {button}
+    </div>{heroImage}
    </div>
-   {variant==="before"?<div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-slate-800 p-4 text-rose-300">BEFORE</div><div className="rounded-xl bg-lime-950 p-4 text-lime-300">AFTER</div></div>:null}
+   {design.layout%5===0&&<div className="mt-6 grid grid-cols-3 gap-2 text-center text-[10px] font-bold"><span className="rounded-lg bg-white/70 p-2">COD</span><span className="rounded-lg bg-white/70 p-2">হোম ডেলিভারি</span><span className="rounded-lg bg-white/70 p-2">বিশ্বস্ত সেবা</span></div>}
   </section>;
-  if(section==="benefits") return <section key={section} className={"px-5 py-7 "+(variant==="features"?"bg-cyan-50":"")}><h3 className="text-center text-lg font-extrabold">{variant==="reviews"?"ক্রেতাদের অভিজ্ঞতা":variant==="features"?"যে কারণে এটি আলাদা":"কেন এই পণ্যটি নেবেন?"}</h3><div className={"mt-4 grid gap-2 "+(variant==="features"||variant==="reviews"?"sm:grid-cols-3":"")}>{draft.benefits.filter(Boolean).map((b,i)=><div key={i} className={"rounded-lg p-3 text-sm "+(variant==="reviews"?"bg-orange-50":variant==="features"?"bg-white shadow-sm":"bg-slate-50")}>{variant==="reviews"?"★★★★★  ": "✓ "}{b}</div>)}</div></section>;
-  if(section==="offer") return <section key={section} className={"px-5 py-7 text-center "+(variant==="premium"?"bg-[#172554] text-white":variant==="gift"?"bg-purple-100":variant==="reviews"?"bg-orange-50":"bg-amber-50")}><p className="text-sm font-bold">আজকের বিশেষ মূল্য</p><div className="mt-2 flex items-center justify-center gap-3"><span className="text-3xl font-black" style={{color:variant==="premium"?"#fff":accent}}>৳{draft.price}</span><span className="text-sm opacity-50 line-through">৳{draft.comparePrice}</span></div><p className="mt-2 text-xs opacity-70">সীমিত সময়ের অফার</p></section>;
-  return <section id="preview-order" key={section} className={"px-5 py-7 "+(variant==="quick"?"bg-teal-950 text-white":"")}><h3 className="text-center text-lg font-extrabold">অর্ডার করতে তথ্য দিন</h3><div className="mt-4 grid gap-3"><input disabled placeholder="আপনার নাম" className="rounded-lg border bg-slate-50 px-3 py-3 text-sm"/><input disabled placeholder="মোবাইল নম্বর" className="rounded-lg border bg-slate-50 px-3 py-3 text-sm"/><input disabled placeholder="সম্পূর্ণ ঠিকানা" className="rounded-lg border bg-slate-50 px-3 py-3 text-sm"/><button type="button" className="rounded-xl px-5 py-3 text-sm font-bold text-white" style={{background:accent}}>{draft.cta}</button><p className="text-center text-[11px] opacity-70">ক্যাশ অন ডেলিভারি · পণ্য হাতে পেয়ে মূল্য পরিশোধ</p></div></section>;
+  if(section==="gallery") return <section key={section} className="px-5 py-7" style={{background:design.canvas}}><h3 className="text-center text-lg font-extrabold">প্রোডাক্ট গ্যালারি</h3><div className={"mt-4 grid gap-2 "+(design.layout%3===0?"grid-cols-2":design.layout%3===1?"grid-cols-3":"grid-cols-2 sm:grid-cols-4")}>{(draft.galleryImages.length?draft.galleryImages:[draft.imageUrl]).filter(Boolean).slice(0,8).map((src,i)=><img key={i} src={src} alt="Product gallery" className={"h-24 w-full bg-white object-contain p-2 "+design.radius}/>)}</div></section>;
+  if(section==="benefits") return <section key={section} className="px-5 py-7" style={{background:design.canvas}}><h3 className="text-center text-lg font-extrabold">{design.layout%4===0?"কেন এই অফারটি সেরা?":design.layout%4===1?"পণ্যের বিশেষ বৈশিষ্ট্য":"কেন আমাদের পণ্য বেছে নেবেন?"}</h3><div className={"mt-4 "+design.benefits}>{draft.benefits.filter(Boolean).map((b,i)=><div key={i} className={design.benefitCard+" "+design.radius} style={{background:i%2===0?"white":design.accentSoft,borderColor:design.accent+"33"}}><span className="mr-2 font-black" style={{color:design.accent}}>{design.layout%3===0?"✦":design.layout%3===1?"✓":"➜"}</span>{b}</div>)}</div></section>;
+  if(section==="reviews") return <section key={section} className="px-5 py-7" style={{background:design.accentSoft}}><h3 className="text-center text-lg font-extrabold">ক্রেতাদের মতামত</h3><div className="mt-4 grid gap-3 sm:grid-cols-2">{(draft.reviews.length?draft.reviews:[{id:"r1",name:"সন্তুষ্ট ক্রেতা",text:"পণ্যটি হাতে পেয়ে ভালো লেগেছে।",imageUrl:""}]).map(r=><div key={r.id} className={"bg-white p-4 shadow-sm "+design.radius}><div className="text-amber-500">★★★★★</div><p className="mt-2 text-sm">{r.text}</p><b className="mt-2 block text-xs">{r.name}</b></div>)}</div></section>;
+  if(section==="offer") return <section key={section} className={design.offer+" mx-4 my-5"} style={{background:design.accent,color: "white"}}><p className={"text-xs font-extrabold "+design.eyebrow}>আজকের বিশেষ মূল্য</p><div className="mt-2 flex items-center justify-center gap-3"><span className={design.offerPrice}>৳{draft.price}</span><span className="text-sm opacity-60 line-through">৳{draft.comparePrice}</span></div><p className="mt-2 text-xs opacity-80">{design.layout%2===0?"সীমিত সময়ের অফার":"আজই অর্ডার করুন, অফারটি মিস করবেন না"}</p></section>;
+  return <section id="preview-order" key={section} className={"mx-3 my-5 "+design.order+" "+design.radius} style={{background:design.layout%2===0?design.canvas:"#ffffff",borderColor:design.accent+"55"}}><h3 className="text-center text-lg font-extrabold">অর্ডার করতে তথ্য দিন</h3><div className="mx-auto mt-4 grid max-w-lg gap-3"><input disabled placeholder="আপনার নাম" className="rounded-lg border bg-white px-3 py-3 text-sm"/><input disabled placeholder="মোবাইল নম্বর" className="rounded-lg border bg-white px-3 py-3 text-sm"/><input disabled placeholder="সম্পূর্ণ ঠিকানা" className="rounded-lg border bg-white px-3 py-3 text-sm"/><button type="button" className={design.button+" w-full"} style={{background:design.accent}}>{draft.cta}</button><p className="text-center text-[11px] opacity-70">ক্যাশ অন ডেলিভারি · পণ্য হাতে পেয়ে মূল্য পরিশোধ</p></div></section>;
  })}
- <footer className="border-t bg-slate-50 px-4 py-4 text-center text-[11px] text-slate-400">আপনার অনলাইন স্টোর</footer></div>;
+ <footer className="border-t px-4 py-4 text-center text-[11px] text-slate-400" style={{background:design.canvas}}>{draft.brandName} · {draft.slogan}</footer></div>;
 }
 
 export default function EditorPage({params}:{params:Promise<{slug:string}>}) {
