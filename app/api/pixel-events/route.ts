@@ -55,12 +55,13 @@ export async function POST(request:NextRequest){
     if(item.platform==="ga4"){
      const secret=process.env.GA4_API_SECRET;
      if(!secret||!clientId){outcomes.push({platform:"ga4",status:!secret?"missing_server_secret":"missing_client_id"});return}
-     const response=await fetch("https://www.google-analytics.com/mp/collect?measurement_id="+encodeURIComponent(item.pixel_id)+"&api_secret="+encodeURIComponent(secret),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({client_id:clientId,events:[{name:"purchase",params:{transaction_id:order.id,value,currency,engagement_time_msec:1,transaction_id:order.id,event_id:eventId}}]})});
+     const response=await fetch("https://www.google-analytics.com/mp/collect?measurement_id="+encodeURIComponent(item.pixel_id)+"&api_secret="+encodeURIComponent(secret),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({client_id:clientId,events:[{name:"purchase",params:{transaction_id:order.id,value,currency,engagement_time_msec:1,event_id:eventId}}]})});
      outcomes.push({platform:"ga4",status:response.ok?"sent":"provider_error"});return;
     }
     if(item.platform==="google_ads")outcomes.push({platform:"google_ads",status:"server_api_requires_gclid_oauth_setup"});
    }catch{outcomes.push({platform:item.platform,status:"request_failed"})}
   }));
-  await supabase.from("pixel_server_events").update({results:outcomes,processed_at:new Date().toISOString()}).eq("event_id",eventId);\n  return NextResponse.json({ok:true,results:outcomes});
+  await supabase.from("pixel_server_events").update({results:outcomes,processed_at:new Date().toISOString()}).eq("event_id",eventId);
+  return NextResponse.json({ok:true,results:outcomes});
  }catch{return NextResponse.json({error:"Unable to process server-side event"},{status:500})}
 }
