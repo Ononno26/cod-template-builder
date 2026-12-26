@@ -27,7 +27,8 @@ const visual=[
  {badge:"Special Offer",tone:"amber",kind:"bundle",sub:"পরিমাণ অনুযায়ী ছাড়",desc:"Encourage larger quantities with tiered offers"},
 ];
 const toneClass:Record<string,string>={teal:"bg-teal-100 text-teal-800",amber:"bg-amber-100 text-amber-800",rose:"bg-rose-100 text-rose-800",dark:"bg-slate-800 text-white",blue:"bg-sky-100 text-sky-800",green:"bg-green-100 text-green-800",purple:"bg-purple-100 text-purple-800"};
-function MiniPreview({index,kind,slug}:{index:number;kind:string;slug:string}){\n const design=getTemplateDesign(slug);
+function MiniPreview({index,kind,slug}:{index:number;kind:string;slug:string}){
+ const design=getTemplateDesign(slug);
  const colors=["#0f766e","#1e293b","#be123c","#dc5b50","#0284c7","#b45309","#0f766e","#334155","#15803d","#7e22ce"];
  const c=design.accent;
  return <div className="absolute inset-x-0 bottom-0 top-0 flex items-center justify-center overflow-hidden px-3 pt-7" style={{background:design.canvas}}>
