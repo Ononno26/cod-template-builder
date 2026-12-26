@@ -8,25 +8,8 @@ import {getSupabaseClient} from "@/lib/supabase";
 import {getTemplateDesign} from "@/lib/template-designs";
 import type {Template} from "@/types/template";
 
-const visual=[
- {badge:"সবচেয়ে জনপ্রিয়",tone:"teal",kind:"single",sub:"একক পণ্য ক্যাশ অন ডেলিভারি",desc:"Best for trending viral products, 1-click checkout form"},
- {badge:"Premium Design",tone:"amber",kind:"premium",sub:"প্রিমিয়াম প্রোডাক্ট শোকেস",desc:"Premium product presentation with elegant layout"},
- {badge:"Problem Solver",tone:"rose",kind:"problem",sub:"সমস্যা ও সমাধান",desc:"Problem-focused product storytelling and benefits"},
- {badge:"Before / After",tone:"dark",kind:"compare",sub:"আগে ও পরের পার্থক্য",desc:"Show the transformation and product impact"},
- {badge:"Feature Focus",tone:"blue",kind:"features",sub:"ফিচার ভিত্তিক ল্যান্ডিং পেজ",desc:"Highlight key features in a clean visual grid"},
- {badge:"Customer Trust",tone:"amber",kind:"reviews",sub:"কাস্টমার রিভিউ",desc:"Build trust with reviews and product highlights"},
- {badge:"Quick Order",tone:"teal",kind:"quick",sub:"দ্রুত অর্ডার পেজ",desc:"Simple layout focused on fast COD checkout"},
- {badge:"Compare & Choose",tone:"blue",kind:"compare",sub:"তুলনা করে বেছে নিন",desc:"Compare product options and key benefits"},
- {badge:"New Arrival",tone:"green",kind:"arrival",sub:"নতুন কালেকশন",desc:"Introduce new products with a fresh design"},
- {badge:"Gift Edition",tone:"purple",kind:"gift",sub:"উপহার উপযোগী পণ্য",desc:"Gift-focused presentation for special products"},
- {badge:"High Conversion",tone:"amber",kind:"bundle",sub:"কম্বো ও বান্ডেল অফার",desc:"Ideal for buy-more-save-more offers and multi-packs"},
- {badge:"Bundle Deal",tone:"green",kind:"bundle",sub:"একসাথে বেশি সাশ্রয়",desc:"Present multiple products as one attractive deal"},
- {badge:"Family Pack",tone:"blue",kind:"bundle",sub:"ফ্যামিলি প্যাক অফার",desc:"Bundle essentials into a family-sized package"},
- {badge:"Kitchen Combo",tone:"rose",kind:"bundle",sub:"কিচেন কম্বো সেট",desc:"Show a coordinated kitchen product set"},
- {badge:"Home Essentials",tone:"teal",kind:"bundle",sub:"হোম এসেনশিয়ালস",desc:"Bundle everyday home essentials"},
- {badge:"Special Offer",tone:"amber",kind:"bundle",sub:"পরিমাণ অনুযায়ী ছাড়",desc:"Encourage larger quantities with tiered offers"},
-];
-const toneClass:Record<string,string>={teal:"bg-teal-100 text-teal-800",amber:"bg-amber-100 text-amber-800",rose:"bg-rose-100 text-rose-800",dark:"bg-slate-800 text-white",blue:"bg-sky-100 text-sky-800",green:"bg-green-100 text-green-800",purple:"bg-purple-100 text-purple-800"};
+const visual=[{"badge":"সবচেয়ে জনপ্রিয়","tone":"teal","kind":"single","sub":"একক পণ্য ক্যাশ অন ডেলিভারি","desc":"দ্রুত অর্ডার ও COD checkout"},{"badge":"Premium Design","tone":"amber","kind":"premium","sub":"প্রিমিয়াম প্রোডাক্ট শোকেস","desc":"Elegant product presentation"},{"badge":"Problem Solver","tone":"rose","kind":"problem","sub":"সমস্যা ও সমাধান","desc":"সমস্যাভিত্তিক পণ্য উপস্থাপনা"},{"badge":"Before / After","tone":"dark","kind":"compare","sub":"আগে ও পরের পার্থক্য","desc":"Transformation-focused layout"},{"badge":"Feature Focus","tone":"blue","kind":"features","sub":"ফিচার ভিত্তিক পেজ","desc":"পণ্যের মূল সুবিধাগুলো তুলে ধরুন"},{"badge":"Customer Trust","tone":"amber","kind":"reviews","sub":"কাস্টমার রিভিউ","desc":"রিভিউ ও সোশ্যাল প্রুফ"},{"badge":"Quick Order","tone":"teal","kind":"quick","sub":"দ্রুত অর্ডার পেজ","desc":"কম ধাপে অর্ডার সম্পন্ন করুন"},{"badge":"Compare & Choose","tone":"blue","kind":"compare","sub":"তুলনা করে বেছে নিন","desc":"পণ্য ও প্যাকেজ তুলনা"},{"badge":"New Arrival","tone":"green","kind":"arrival","sub":"নতুন কালেকশন","desc":"নতুন পণ্য প্রকাশ"},{"badge":"Gift Edition","tone":"purple","kind":"gift","sub":"উপহার উপযোগী পণ্য","desc":"উপহার পণ্যের বিশেষ উপস্থাপনা"},{"badge":"Bundle Deal","tone":"amber","kind":"bundle","sub":"কম্বো ও বান্ডেল অফার","desc":"একসাথে একাধিক পণ্য বিক্রি"},{"badge":"Variant Ready","tone":"green","kind":"features","sub":"সাইজ ও কালার ভ্যারিয়েন্ট","desc":"ভ্যারিয়েন্টভিত্তিক অর্ডার"}];
+const toneClass/:Record<string,string>={teal:"bg-teal-100 text-teal-800",amber:"bg-amber-100 text-amber-800",rose:"bg-rose-100 text-rose-800",dark:"bg-slate-800 text-white",blue:"bg-sky-100 text-sky-800",green:"bg-green-100 text-green-800",purple:"bg-purple-100 text-purple-800"};
 function MiniPreview({index,kind,slug}:{index:number;kind:string;slug:string}){
  const design=getTemplateDesign(slug);
  const colors=["#0f766e","#1e293b","#be123c","#dc5b50","#0284c7","#b45309","#0f766e","#334155","#15803d","#7e22ce"];
@@ -41,7 +24,7 @@ function MiniPreview({index,kind,slug}:{index:number;kind:string;slug:string}){
 }
 export default function HomePage(){
  const [items,setItems]=useState<Template[]>(seed),[source,setSource]=useState("local"),[active,setActive]=useState("all"),[query,setQuery]=useState("");
- useEffect(()=>{let stop=false;(async()=>{try{const {data,error}=await getSupabaseClient().from("landing_page_templates").select("*").eq("is_published",true).order("sort_order");if(error)throw error;if(!stop&&data?.length){setItems(data.map(r=>({...seed.find(t=>t.slug===r.slug),...r,subtitle_bn:r.subtitle_bn||r.title,description:r.description||"বাংলাদেশি অনলাইন সেলারদের জন্য সাজানো ল্যান্ডিং পেজ লেআউট।",badge:r.badge||"COD Ready",thumbnail_url:"/templates/placeholder.svg",features:r.features?.length?r.features:["মোবাইল-ফ্রেন্ডলি ডিজাইন","ক্যাশ অন ডেলিভারি অর্ডার CTA"]} as Template)));setSource("Supabase")}}catch(e){console.warn("Supabase unavailable, using local catalogue",e)}})();return()=>{stop=true}},[]);
+ useEffect(()=>{let stop=false;(async()=>{try{const {data,error}=await getSupabaseClient().from("landing_page_templates").select("*").eq("is_published",true).order("sort_order").in("slug",seed.map(t=>t.slug));if(error)throw error;if(!stop&&data?.length){setItems(data.map(r=>({...seed.find(t=>t.slug===r.slug),...r,subtitle_bn:r.subtitle_bn||r.title,description:r.description||"বাংলাদেশি অনলাইন সেলারদের জন্য সাজানো ল্যান্ডিং পেজ লেআউট।",badge:r.badge||"COD Ready",thumbnail_url:"/templates/placeholder.svg",features:r.features?.length?r.features:["মোবাইল-ফ্রেন্ডলি ডিজাইন","ক্যাশ অন ডেলিভারি অর্ডার CTA"]} as Template)));setSource("Supabase")}}catch(e){console.warn("Supabase unavailable, using local catalogue",e)}})();return()=>{stop=true}},[]);
  const counts=useMemo(()=>Object.fromEntries(categories.map(c=>[c.slug,c.slug==="all"?items.length:items.filter(t=>t.category===c.slug).length])),[items]);
  const visible=items.filter(t=>(active==="all"||t.category===active)&&`${t.title} ${t.subtitle_bn} ${t.description} ${t.category}`.toLowerCase().includes(query.toLowerCase()));
  return <><header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur"><div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4"><div className="flex items-center gap-3"><Link href="/" aria-label="Back" className="grid size-9 place-items-center rounded-full hover:bg-slate-100"><ArrowLeft size={19}/></Link><h1 className="font-bold">টেমপ্লেট সিলেক্ট করুন</h1></div><div className="flex items-center gap-3"><Link href="/dashboard" className="text-xs font-bold text-teal-700">আমার পেজ</Link><a href="#search" aria-label="Search"><Search size={20}/></a><a href="#filters" aria-label="Filters"><SlidersHorizontal size={20}/></a></div></div></header>
