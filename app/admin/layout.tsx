@@ -3,7 +3,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Activity,ChartNoAxesCombined,Image,Layers,MapPin,Menu,PackageSearch,ShieldCheck,ShoppingBag,Truck,X} from "lucide-react";
+import {ChartNoAxesCombined,Image,Layers,MapPin,Menu,PackageSearch,ShieldCheck,ShoppingBag,Truck,X} from "lucide-react";
 
 const nav=[
  {href:"/admin",label:"Dashboard",icon:ChartNoAxesCombined},
