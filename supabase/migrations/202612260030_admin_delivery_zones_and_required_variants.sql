@@ -15,7 +15,7 @@ create or replace function public.is_delivery_admin() returns boolean language s
  select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false);
 $$;
 revoke all on function public.is_delivery_admin() from public;
-grant execute on function public.is_delivery_admin() to authenticated;
+grant execute on function public.is_delivery_admin() to anon, authenticated;
 drop policy if exists "Public can view active delivery zones" on public.delivery_zones;
 create policy "Public can view active delivery zones" on public.delivery_zones for select to anon,authenticated using (is_active=true or (select public.is_delivery_admin()));
 drop policy if exists "Admins can create delivery zones" on public.delivery_zones;
