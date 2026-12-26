@@ -2,7 +2,8 @@
 import {useEffect,useState} from "react";
 import {use} from "react";
 import {getSupabaseClient} from "@/lib/supabase";
-type Page={id:string;owner_id:string;title:string;content:Record<string,unknown>};\ntype PaymentMethod="cod"|"bkash"|"nagad"|"bank";
+type Page={id:string;owner_id:string;title:string;content:Record<string,unknown>};
+type PaymentMethod="cod"|"bkash"|"nagad"|"bank";
 const bn=(value:unknown,fallback:string)=>typeof value==="string"?value:fallback;
 const digits=(s:string)=>Number(s.replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[^0-9.]/g,""))||0;
 export default function PublicLandingPage({params}:{params:Promise<{id:string}>}){
