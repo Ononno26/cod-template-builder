@@ -19,7 +19,7 @@ function Preview({draft,device,templateSlug}:{draft:Draft;device:"mobile"|"deskt
  const button=<a href="#preview-order" className="mt-5 inline-flex rounded-xl px-7 py-3 text-sm font-bold text-white" style={{background:accent}}>{draft.cta}</a>;
  return <div className={"mx-auto overflow-hidden rounded-xl border bg-white shadow-sm "+(device==="mobile"?"max-w-[390px]":"w-full")}>
  {draft.sections.map(section=>{
-  if(section==="hero") return <section key={section} className={themes[index]||themes[0]+" px-5 py-8 text-center"} style={index===3?{backgroundColor:"#0f172a"}:undefined}>
+  if(section==="hero") return <section key={section} className={(themes[index]||themes[0])+" px-5 py-8 text-center"} style={index===3?{backgroundColor:"#0f172a"}:undefined}>
    {variant==="premium"?<div className="border-b pb-3 text-left text-xs font-bold uppercase tracking-[.2em]">THE PREMIUM EDIT · COD</div>:null}
    {variant==="problem"?<span className="inline-flex rounded-full bg-rose-200 px-3 py-1 text-xs font-bold text-rose-900">সমস্যার সহজ সমাধান</span>:null}
    {variant==="before"?<p className="text-center text-xs font-bold uppercase tracking-widest text-lime-300">See the difference</p>:null}
