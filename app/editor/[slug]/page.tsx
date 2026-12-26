@@ -6,7 +6,8 @@ import {templates} from "@/data/templates";
 import {getSupabaseClient} from "@/lib/supabase";
 
 type SectionId = "hero" | "gallery" | "benefits" | "reviews" | "offer" | "order";
-type BlockId = "trust"|"payment"|"countdown"|"faq"|"beforeAfter"|"whatsapp"|"scarcity"|"freeDelivery"|"logoWall"|"video"|"spacer";\ntype ReviewDraft = {id:string;name:string;text:string;imageUrl:string};
+type BlockId = "trust"|"payment"|"countdown"|"faq"|"beforeAfter"|"whatsapp"|"scarcity"|"freeDelivery"|"logoWall"|"video"|"spacer";
+type ReviewDraft = {id:string;name:string;text:string;imageUrl:string};
 type PaymentMethod = "cod"|"bkash"|"nagad"|"bank";
 type ProductDraft = {id:string;name:string;imageUrl:string;images?:string[];price:string;variants:{id:string;name:string;price:string}[]};
 type Draft = { brandName:string;slogan:string;logoUrl:string;heroImages:string[];galleryImages:string[];reviews:ReviewDraft[];blocks:BlockId[]; products:ProductDraft[]; paymentMethods:PaymentMethod[]; paymentInstructions:Record<string,string>; productName:string; headline:string; description:string; imageUrl:string; price:string; comparePrice:string; deliveryCharge:string; cta:string; benefits:string[]; sections:SectionId[] };
