@@ -3,7 +3,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {ChartNoAxesCombined,Image,Layers,MapPin,Menu,PackageSearch,ShieldCheck,ShoppingBag,Truck,X} from "lucide-react";
+import {ChartNoAxesCombined,Image,Layers,MapPin,Menu,PackageSearch,ScanEye,ShieldCheck,ShoppingBag,Truck,X} from "lucide-react";
 
 const nav=[
  {href:"/admin",label:"Dashboard",icon:ChartNoAxesCombined},
@@ -11,6 +11,7 @@ const nav=[
  {href:"/dashboard/orders",label:"Orders",icon:ShoppingBag},
  {href:"/admin/tracking",label:"Tracking Management",icon:PackageSearch},
  {href:"/admin/couriers",label:"Courier Integration",icon:Truck},
+ {href:"/admin/pixels",label:"Pixel Integration",icon:ScanEye},
  {href:"/admin/media",label:"Media Library",icon:Image},
  {href:"/admin/delivery-zones",label:"Delivery Zones",icon:MapPin}
 ];
