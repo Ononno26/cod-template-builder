@@ -1,0 +1,67 @@
+import {templates} from "@/data/templates";
+
+export type TemplateDesign = {
+  index:number; slug:string; accent:string; accentSoft:string; canvas:string; hero:string;
+  heroInner:string; image:string; benefits:string; benefitCard:string; offer:string; offerPrice:string;
+  order:string; productCard:string; button:string; radius:string; eyebrow:string; layout:number;
+};
+
+const palettes = [
+ ["#0f766e","#ccfbf1","#f0fdfa"],["#1e3a8a","#dbeafe","#eff6ff"],["#be123c","#ffe4e6","#fff1f2"],["#365314","#ecfccb","#f7fee7"],["#7c2d12","#ffedd5","#fff7ed"],
+ ["#6d28d9","#ede9fe","#f5f3ff"],["#0e7490","#cffafe","#ecfeff"],["#9f1239","#fce7f3","#fdf2f8"],["#334155","#e2e8f0","#f8fafc"],["#854d0e","#fef9c3","#fefce8"],
+];
+const heroLayouts = [
+ "text-center","text-left","text-center","text-left","text-center","text-center","text-left","text-center","text-left","text-center",
+ "text-center","text-left","text-center","text-left","text-center","text-center","text-left","text-center","text-left","text-center",
+ "text-center","text-left","text-center","text-left","text-center","text-center","text-left","text-center","text-left","text-center",
+ "text-center","text-left","text-center","text-left","text-center","text-center","text-left","text-center","text-left","text-center",
+ "text-center","text-left","text-center","text-left","text-center","text-center","text-left","text-center","text-left","text-center"
+];
+const heroInnerLayouts = [
+ "flex flex-col items-center","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-center gap-4","grid grid-cols-1 items-center gap-5 sm:grid-cols-[1.15fr_.85fr]","flex flex-col items-center",
+ "grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-start gap-4 sm:flex-row","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col items-start","grid grid-cols-1 items-center gap-5 sm:grid-cols-2",
+ "flex flex-col items-center","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-center gap-4","grid grid-cols-1 items-center gap-5 sm:grid-cols-[.85fr_1.15fr]","flex flex-col items-center",
+ "grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-start gap-4 sm:flex-row","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col items-start","grid grid-cols-1 items-center gap-5 sm:grid-cols-2",
+ "flex flex-col items-center","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-center gap-4","grid grid-cols-1 items-center gap-5 sm:grid-cols-[.85fr_1.15fr]","flex flex-col items-center",
+ "grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-start gap-4 sm:flex-row","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col items-start","grid grid-cols-1 items-center gap-5 sm:grid-cols-2",
+ "flex flex-col items-center","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-center gap-4","grid grid-cols-1 items-center gap-5 sm:grid-cols-[.85fr_1.15fr]","flex flex-col items-center",
+ "grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-start gap-4 sm:flex-row","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col items-start","grid grid-cols-1 items-center gap-5 sm:grid-cols-2",
+ "flex flex-col items-center","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-center gap-4","grid grid-cols-1 items-center gap-5 sm:grid-cols-[.85fr_1.15fr]","flex flex-col items-center",
+ "grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col-reverse items-start gap-4 sm:flex-row","grid grid-cols-1 items-center gap-5 sm:grid-cols-2","flex flex-col items-start","grid grid-cols-1 items-center gap-5 sm:grid-cols-2"
+];
+const benefitLayouts = ["grid-cols-1","grid-cols-2","sm:grid-cols-3","grid-cols-1 sm:grid-cols-2","grid-cols-2 sm:grid-cols-3"];
+const offerLayouts = ["rounded-none","rounded-2xl","rounded-full","rounded-xl border-2","rounded-lg"];
+const orderLayouts = ["rounded-none","rounded-2xl","rounded-t-3xl","rounded-xl border-2","rounded-lg shadow-inner"];
+const imageLayouts = ["rounded-none","rounded-2xl","rounded-full","rounded-[2rem]","rounded-xl","rounded-lg","rounded-[3rem_0_3rem_0]","rounded-[0_2rem_0_2rem]","rounded-full","rounded-3xl"];
+const slugs = [
+"single-product-cod","premium-product-showcase","problem-solution-product","before-after-product","feature-focus-landing","product-review-landing","one-click-order-page","product-comparison","new-arrival-product","gift-product-landing",
+"combo-bundle-offer","buy-1-get-1","family-pack-bundle","kitchen-combo-set","home-essentials-bundle","tiered-quantity-offer","limited-time-flash-sale","mega-discount-landing","festival-sale-page","clearance-sale","weekend-deal",
+"video-sales-vsl","short-reel-product-page","video-testimonial-page","demo-how-it-works","creator-review-landing","home-service-booking","appointment-booking","repair-service-landing","consultation-booking",
+"course-enrollment","workshop-registration","digital-product-sales","ebook-sales-page","fashion-collection","beauty-product-store","gadget-product-store","kitchen-home-store","furniture-product-page","grocery-order-page",
+"real-estate-lead-page","property-booking-page","restaurant-food-order","cloud-kitchen-landing","event-ticket-landing","local-business-lead","whatsapp-order-landing","cod-trust-builder","pre-order-launch","multi-variant-product"
+];
+
+export function getTemplateDesign(slug?:string):TemplateDesign {
+ const index=Math.max(0,slugs.indexOf(slug||""));
+ const palette=palettes[index%palettes.length];
+ const layout=index;
+ const isDark=[3,6,16,17,20,22,25,30,36,40,44,47].includes(index);
+ return {
+  index,slug:slugs[index]||"single-product-cod",accent:palette[0],accentSoft:palette[1],canvas:palette[2],
+  hero: isDark?"text-white":"text-slate-900",
+  heroInner:heroInnerLayouts[layout],
+  image:"overflow-hidden border bg-white/90 p-3 shadow-xl "+imageLayouts[index%imageLayouts.length],
+  benefits:"grid gap-3 "+benefitLayouts[index%benefitLayouts.length],
+  benefitCard:"border p-4 text-sm "+(index%3===0?"shadow-sm":index%3===1?"shadow-md":""),
+  offer:"p-6 text-center "+offerLayouts[index%offerLayouts.length],
+  offerPrice:"text-3xl font-black",
+  order:"p-5 sm:p-7 "+orderLayouts[index%orderLayouts.length],
+  productCard:"border p-3 "+imageLayouts[(index+3)%imageLayouts.length],
+  button:"inline-flex items-center justify-center px-7 py-3 font-bold text-white "+(index%4===0?"rounded-full":index%4===1?"rounded-none":index%4===2?"rounded-xl":"rounded-md"),
+  radius:index%5===0?"rounded-none":index%5===1?"rounded-2xl":index%5===2?"rounded-[2rem]":index%5===3?"rounded-lg":"rounded-xl",
+  eyebrow:index%2===0?"uppercase tracking-widest":"normal-case tracking-wide",
+  layout
+ };
+}
+
+export const templateDesigns = templates.map(t=>getTemplateDesign(t.slug));
