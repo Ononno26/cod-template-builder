@@ -1,6 +1,7 @@
 "use client";
 import {use,useEffect,useMemo,useState} from "react";
 import {getSupabaseClient} from "@/lib/supabase";
+import {getPixelBrowserContext,trackPixelEvent} from "@/components/marketing-pixel-tracker";
 import {ShoppingBag,Plus,Minus,LoaderCircle,Truck,ShieldCheck,CheckCircle2} from "lucide-react";
 type Store={id:string;slug:string;store_name:string;tagline:string;logo_url:string|null;theme:Record<string,string>;settings:Record<string,unknown>};
 type Product={id:string;name:string;slug:string;short_description:string;description:string;price:number;compare_at_price:number|null;image_url:string|null;images:string[];is_featured:boolean;store_product_variants:Variant[]};
@@ -38,6 +39,10 @@ export default function PublicStorePage({params}:{params:Promise<{slug:string}>}
  const submit=async(e:React.FormEvent)=>{e.preventDefault();if(!store||!lines.length){setError("কার্টে অন্তত একটি পণ্য যোগ করুন।");return}if(!zoneId){setError("ডেলিভারি জোন নির্বাচন করুন।");return}setBusy(true);setError("");try{
   const response=await fetch("/api/store-orders",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({storeSlug:slug,customerName:form.name,customerPhone:form.phone,customerAddress:form.address,deliveryZoneId:zoneId,paymentMethod:form.payment,items:lines.map(l=>({productId:l.product.id,variantId:l.variant?.id,quantity:l.quantity}))})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||"অর্ডার জমা দেওয়া যায়নি।");
+  const eventId="purchase_"+result.orderId;
+  trackPixelEvent("Purchase",Number(result.totalAmount),eventId,result.orderId);
+  const pixelContext=getPixelBrowserContext();
+  void fetch("/api/pixel-events",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({order_id:result.orderId,order_source:"store_orders",event_id:eventId,...pixelContext})});
   setOrderNumber(result.orderNumber);setSuccessTotal(Number(result.totalAmount)||0);setCart({});setForm({name:"",phone:"",address:"",payment:"cod"});
  }catch(e){setError(e instanceof Error?e.message:"অর্ডার জমা দেওয়া যায়নি। আবার চেষ্টা করুন।")}finally{setBusy(false)}};
  const primary=store?.theme?.primary||"#0f766e",accent=store?.theme?.accent||"#f59e0b";
