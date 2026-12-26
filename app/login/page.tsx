@@ -18,7 +18,7 @@ export default function LoginPage(){
   if(mode==="signup"){
    const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+"/login?confirmed=1"}});
    if(error)throw error;
-   if(data.session){router.push("/");router.refresh()}else setMessage("অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে পাঠানো confirmation link খুলে অ্যাকাউন্ট নিশ্চিত করুন, তারপর লগইন করুন।");
+   if(data.session){router.push("/dashboard");router.refresh()}else setMessage("অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে পাঠানো confirmation link খুলে অ্যাকাউন্ট নিশ্চিত করুন, তারপর লগইন করুন।");
   }else{
    const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;router.push("/");router.refresh();
   }
