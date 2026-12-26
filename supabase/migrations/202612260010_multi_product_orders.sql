@@ -79,7 +79,7 @@ begin
   update public.cod_orders o set total_amount=coalesce((select sum(i.line_total) from public.cod_order_items i where i.order_id=new.id),0)+new.delivery_charge where o.id=new.id;
   return new;
 end $;
-revoke all on function public.create_cod_order_items() from public;
+revoke all on function public.create_cod_order_items() from public, anon, authenticated;
 drop trigger if exists cod_orders_create_items on public.cod_orders;
 create trigger cod_orders_create_items after insert on public.cod_orders
 for each row execute function public.create_cod_order_items();
