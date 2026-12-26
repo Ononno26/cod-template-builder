@@ -40,7 +40,7 @@ begin
   new.seller_id := v_page.owner_id;
   new.unit_price := v_price_text::numeric;
   new.delivery_charge := v_delivery_text::numeric;
-  new.total_amount := (new.unit_price * new.quantity) + new.delivery_charge;
+  -- total_amount is GENERATED ALWAYS; PostgreSQL computes it.
   new.status := 'pending';
 
   return new;
