@@ -59,6 +59,6 @@ export async function POST(request:NextRequest){
    }
    reserved.push({variantId:line.variant_id,quantity:line.quantity});
   }
-  return NextResponse.json({ok:true,orderNumber:order.order_number,totalAmount:Number(order.total_amount)});
+  return NextResponse.json({ok:true,orderId:order.id,orderNumber:order.order_number,totalAmount:Number(order.total_amount)});
  }catch{return NextResponse.json({error:"অর্ডার সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।"},{status:500});}
 }
