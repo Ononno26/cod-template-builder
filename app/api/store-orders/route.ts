@@ -48,6 +48,17 @@ export async function POST(request:NextRequest){
   if(orderError||!order)return NextResponse.json({error:"অর্ডার তৈরি করা যায়নি। আবার চেষ্টা করুন।"},{status:500});
   const {error:itemInsertError}=await db.from("store_order_items").insert(orderLines.map(line=>({order_id:order.id,product_id:line.product_id,variant_id:line.variant_id,product_name:line.product_name,variant_name:line.variant_name,quantity:line.quantity,unit_price:line.unit_price})));
   if(itemInsertError){await db.from("store_orders").delete().eq("id",order.id);return NextResponse.json({error:"অর্ডারের পণ্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"},{status:500});}
+  const reserved:{variantId:string;quantity:number}[]=[];
+  for(const line of orderLines){
+   if(!line.variant_id)continue;
+   const {data:reservedOk,error:reserveError}=await db.rpc("reserve_store_variant_stock",{p_variant_id:line.variant_id,p_quantity:line.quantity});
+   if(reserveError||reservedOk!==true){
+    for(const item of reserved)await db.rpc("release_store_variant_stock",{p_variant_id:item.variantId,p_quantity:item.quantity});
+    await db.from("store_orders").delete().eq("id",order.id);
+    return NextResponse.json({error:"একটি পণ্যের স্টক শেষ হয়ে গেছে। কার্ট আপডেট করে আবার চেষ্টা করুন।"},{status:409});
+   }
+   reserved.push({variantId:line.variant_id,quantity:line.quantity});
+  }
   return NextResponse.json({ok:true,orderNumber:order.order_number,totalAmount:Number(order.total_amount)});
  }catch{return NextResponse.json({error:"অর্ডার সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।"},{status:500});}
 }
