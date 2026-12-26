@@ -13,19 +13,23 @@ create table if not exists public.seller_landing_pages (
 
 alter table public.seller_landing_pages enable row level security;
 
+drop policy if exists "Owners can view their landing pages" on public.seller_landing_pages;
 create policy "Owners can view their landing pages"
 on public.seller_landing_pages for select to authenticated
 using ((select auth.uid()) = owner_id);
 
+drop policy if exists "Owners can create their landing pages" on public.seller_landing_pages;
 create policy "Owners can create their landing pages"
 on public.seller_landing_pages for insert to authenticated
 with check ((select auth.uid()) = owner_id);
 
+drop policy if exists "Owners can update their landing pages" on public.seller_landing_pages;
 create policy "Owners can update their landing pages"
 on public.seller_landing_pages for update to authenticated
 using ((select auth.uid()) = owner_id)
 with check ((select auth.uid()) = owner_id);
 
+drop policy if exists "Owners can delete their landing pages" on public.seller_landing_pages;
 create policy "Owners can delete their landing pages"
 on public.seller_landing_pages for delete to authenticated
 using ((select auth.uid()) = owner_id);
