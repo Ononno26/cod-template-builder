@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {Activity,ArrowUpRight,Box,ChartNoAxesCombined,Image,Layers,LoaderCircle,MapPin,PackageCheck,PackagePlus,PackageSearch,Plus,RefreshCw,ScanEye,ShieldCheck,ShoppingBag,Tag,Truck,Users,Wallet,Zap,CalendarDays} from "lucide-react";
+import {ArrowUpRight,Box,ChartNoAxesCombined,Image,LoaderCircle,PackageCheck,PackagePlus,RefreshCw,ShieldCheck,ShoppingBag,Tag,Users,Wallet,Zap,CalendarDays} from "lucide-react";
 import {getSupabaseClient} from "@/lib/supabase";
 
 type Order={id:string;total_amount:number;status:string;created_at:string;landing_page_id:string|null};
