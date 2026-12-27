@@ -36,6 +36,7 @@ export default function PublicStorePage({params}:{params:Promise<{slug:string}>}
   }catch(e){if(active)setError(e instanceof Error?e.message:"স্টোর লোড করা যায়নি।")}
   finally{if(active)setLoading(false)}
  })();return()=>{active=false}},[slug]);
+ useEffect(()=>{if(!store)return;const href=String(store.settings?.favicon_url||"");if(!href)return;let link=document.querySelector<HTMLLinkElement>('link[rel~="icon"]');if(!link){link=document.createElement("link");link.rel="icon";document.head.appendChild(link)}link.href=href;},[store]);
  useEffect(()=>{const slides=Array.isArray(store?.settings?.hero_slides)?store.settings.hero_slides as HeroSlide[]:[];if(slides.length<2)return;const timer=window.setInterval(()=>setSlideIndex(i=>(i+1)%slides.length),5000);return()=>window.clearInterval(timer)},[store]);
  const methods=Array.isArray(store?.settings?.payment_methods)?(store!.settings.payment_methods as string[]).filter(x=>["cod","bkash","nagad"].includes(x)):["cod"];
  const lines=useMemo(()=>products.flatMap(p=>{const c=cart[p.id];if(!c)return[];const v=p.store_product_variants.find(x=>x.id===c.variantId);const price=Number(v?.price??p.price);return [{product:p,variant:v,quantity:c.quantity,unitPrice:price,lineTotal:price*c.quantity}]}),[products,cart]);
