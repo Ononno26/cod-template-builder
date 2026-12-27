@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useMemo,useState} from "react";
+import {Suspense,useCallback,useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {useRouter,useSearchParams} from "next/navigation";
 import {ArrowLeft,ExternalLink,LoaderCircle,Plus,RefreshCw,Store,Package,Globe,Save,Eye} from "lucide-react";
@@ -13,7 +13,7 @@ type VariantValue={value:string;price:string;stock:string};
 type VariantGroup={name:string;values:VariantValue[]};
 type VariantCombo={options:Record<string,string>;name:string;price:string;stock:string};
 const slugify=(v:string)=>v.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-export default function StoreDashboardPage(){
+function StoreDashboardContent(){
  const router=useRouter();
  const searchParams=useSearchParams();
  const productsOnly=searchParams.get("view")==="products";
@@ -86,4 +86,8 @@ export default function StoreDashboardPage(){
    </>}
   </section>
  </main>
+}
+
+export default function StoreDashboardPage(){
+ return <Suspense fallback={<main className="min-h-screen bg-slate-50 p-6"><div className="mx-auto max-w-5xl animate-pulse rounded-2xl border bg-white p-8 text-sm text-slate-500">স্টোর ড্যাশবোর্ড লোড হচ্ছে...</div></main>}><StoreDashboardContent/></Suspense>;
 }
