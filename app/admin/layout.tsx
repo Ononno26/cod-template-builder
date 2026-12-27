@@ -3,12 +3,15 @@
 import {useState} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {ChartNoAxesCombined,Image,Layers,MapPin,Menu,Package,PackagePlus,Tags,Tag,PackageSearch,ScanEye,ShieldCheck,ShoppingBag,Truck,X,Store,Settings} from "lucide-react";
+import {ChartNoAxesCombined,Image,Layers,MapPin,Menu,Package,PackagePlus,Tags,Tag,PackageSearch,ScanEye,ShieldCheck,ShoppingBag,Truck,X,Store,Settings,Users,LayoutGrid} from "lucide-react";
 
 const nav=[
  {href:"/admin",label:"Dashboard",icon:ChartNoAxesCombined},
- {href:"/dashboard/storefront",label:"Storefront",icon:Store},
- {href:"/dashboard/store",label:"Store Settings",icon:Settings},
+ {href:"/dashboard/storefront",label:"Storefront Design",icon:Store},
+ {href:"/dashboard/storefront#sections",label:"Sections",icon:LayoutGrid},
+ {href:"/dashboard/storefront#settings",label:"Settings",icon:Settings},
+ {href:"/admin/staff",label:"Staff",icon:Users},
+ {href:"/dashboard/store",label:"Store & Products",icon:Package},
  {href:"/admin/products",label:"Products",icon:Package},
  {href:"/admin/products/new",label:"Add Product",icon:PackagePlus},
  {href:"/admin/categories",label:"Categories",icon:Tags},
@@ -31,8 +34,8 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
  })}</nav>;
  const brand=<div className="flex items-center gap-2 border-b pb-5"><span className="grid size-10 place-items-center rounded-xl bg-teal-700 text-white"><ShieldCheck size={20}/></span><div><b className="block text-sm">Palicion</b><span className="text-[10px] text-slate-400">ADMIN CONTROL PANEL</span></div></div>;
  return <div className="min-h-screen">
-  <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-start gap-3 border-b bg-white px-4 lg:hidden"><button type="button" onClick={()=>setOpen(true)} aria-label="Open admin navigation" aria-expanded={open} className="grid size-10 place-items-center rounded-lg border text-slate-700"><Menu size={19}/></button><span className="grid size-8 place-items-center rounded-lg bg-teal-700 text-white"><ShieldCheck size={17}/></span><b className="text-sm">Palicion Admin</b></div>
-  {open&&<div className="fixed inset-0 z-50 lg:hidden"><button type="button" aria-label="Close navigation" onClick={()=>setOpen(false)} className="absolute inset-0 bg-slate-950/40"/><aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-white p-4 shadow-2xl"><div className="flex items-center justify-between">{brand}<button type="button" aria-label="Close menu" onClick={()=>setOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={19}/></button></div>{links(true)}<div className="absolute bottom-4 left-4 right-4 rounded-xl bg-slate-50 p-3 text-[10px] leading-5 text-slate-500">Admin access is controlled by Supabase App Metadata.</div></aside></div>}
+  <div className="fixed left-0 right-auto top-0 z-40 flex h-14 w-full items-center justify-start gap-3 border-b bg-white px-4 lg:hidden"><button type="button" onClick={()=>setOpen(true)} aria-label="Open admin navigation" aria-expanded={open} className="grid size-10 place-items-center rounded-lg border text-slate-700"><Menu size={19}/></button><span className="grid size-8 place-items-center rounded-lg bg-teal-700 text-white"><ShieldCheck size={17}/></span><b className="text-sm">Palicion Admin</b></div>
+  {open&&<div className="fixed inset-0 z-50 lg:hidden"><button type="button" aria-label="Close navigation" onClick={()=>setOpen(false)} className="absolute inset-0 bg-slate-950/40"/><aside className="absolute inset-y-0 left-0 right-auto w-72 max-w-[85vw] overflow-y-auto bg-white p-4 shadow-2xl"><div className="flex items-center justify-between">{brand}<button type="button" aria-label="Close menu" onClick={()=>setOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={19}/></button></div>{links(true)}<div className="absolute bottom-4 left-4 right-4 rounded-xl bg-slate-50 p-3 text-[10px] leading-5 text-slate-500">Admin access is controlled by Supabase App Metadata.</div></aside></div>}
   <aside className="fixed inset-y-0 left-0 hidden w-60 border-r bg-white p-4 lg:block">{brand}{links()}<div className="absolute bottom-4 left-4 right-4 rounded-xl bg-slate-50 p-3 text-[10px] leading-5 text-slate-500">Admin access is controlled by Supabase App Metadata.</div></aside>
   <div className="pt-14 lg:pt-0 lg:pl-60">{children}</div>
  </div>
