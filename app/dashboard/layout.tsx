@@ -2,9 +2,11 @@
 import {useState} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {ChartNoAxesCombined,Image,Layers,MapPin,Menu,Package,PackagePlus,Tags,Tag,PackageSearch,ScanEye,ShieldCheck,ShoppingBag,Truck,X} from "lucide-react";
+import {ChartNoAxesCombined,Image,Layers,MapPin,Menu,Package,PackagePlus,Tags,Tag,PackageSearch,ScanEye,ShieldCheck,ShoppingBag,Truck,X,Store,Settings} from "lucide-react";
 const nav=[
  {href:"/admin",label:"Dashboard",icon:ChartNoAxesCombined},
+ {href:"/dashboard/storefront",label:"Storefront",icon:Store},
+ {href:"/dashboard/store",label:"Store Settings",icon:Settings},
  {href:"/admin/products",label:"Products",icon:Package},
  {href:"/admin/products/new",label:"Add Product",icon:PackagePlus},
  {href:"/admin/categories",label:"Categories",icon:Tags},
