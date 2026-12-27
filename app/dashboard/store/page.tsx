@@ -22,6 +22,9 @@ export default function StoreDashboardPage(){
  const [userId,setUserId]=useState("");
  const [name,setName]=useState("Palicion"),[slug,setSlug]=useState("palicion"),[tagline,setTagline]=useState("Wear Comfort With Quality!");
  const [productName,setProductName]=useState(""),[productSlug,setProductSlug]=useState(""),[price,setPrice]=useState(""),[compare,setCompare]=useState(""),[image,setImage]=useState(""),[galleryImages,setGalleryImages]=useState<string[]>([]),[variant,setVariant]=useState("Standard"),[stock,setStock]=useState("0");
+ const [variantGroups,setVariantGroups]=useState<VariantGroup[]>([{name:"Size",values:[{value:"M",price:"",stock:"0"},{value:"L",price:"",stock:"0"},{value:"XL",price:"",stock:"0"},{value:"2XL",price:"",stock:"0"}]}]);
+ const [comboPrices,setComboPrices]=useState<Record<string,{price:string;stock:string}>>({});
+ const [editingId,setEditingId]=useState("");
  const [shortDescription,setShortDescription]=useState(""),[description,setDescription]=useState(""),[seoTitle,setSeoTitle]=useState(""),[seoDescription,setSeoDescription]=useState(""),[searchKeywords,setSearchKeywords]=useState(""),[categoryId,setCategoryId]=useState("");
  const load=useCallback(async()=>{
   setLoading(true);setError("");
