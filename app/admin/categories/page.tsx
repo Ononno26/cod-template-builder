@@ -60,7 +60,7 @@ export default function AdminCategoriesPage(){
    {notice&&<p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
    <section className="rounded-2xl border bg-white p-5">
     <h2 className="flex items-center gap-2 font-black"><Plus size={17}/> Add Category</h2>
-    <form onSubmit={add} className="mt-4 space-y-3">
+    <form id="add-category" onSubmit={add} className="mt-4 space-y-3">
      <label className="block text-xs font-bold">Category name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="যেমন: Men's T-Shirt" className="mt-1 w-full rounded-lg border p-3 text-sm font-normal"/></label>
      <StoreImageUpload storeId={store?.id||""} folder="categories" value={image} onChange={setImage} label="Category image (optional)"/>
      <button disabled={saving||!store} className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"><Plus size={15}/>{saving?"Adding...":"Add Category"}</button>
