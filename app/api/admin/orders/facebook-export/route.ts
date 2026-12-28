@@ -10,9 +10,9 @@ export async function GET(request:NextRequest){
  if(authError||!user||user.app_metadata?.role!=="admin")return NextResponse.json({error:"Admin access required."},{status:403});
  const from=request.nextUrl.searchParams.get("from"),to=request.nextUrl.searchParams.get("to"),status=request.nextUrl.searchParams.get("status")||"all";
  let query=db.from("store_orders").select("id,order_number,customer_name,customer_phone,customer_address,total_amount,status,created_at,payment_method").order("created_at",{ascending:false}).limit(5000);
- if(from&&/^\\d{4}-\\d{2}-\\d{2}$/.test(from))query=query.gte("created_at",from+"T00:00:00.000Z");
- if(to&&/^\\d{4}-\\d{2}-\\d{2}$/.test(to))query=query.lt("created_at",new Date(Date.parse(to+"T00:00:00.000Z")+86400000).toISOString());
- if(["pending","confirmed","processing","shipped","delivered","cancelled"].includes(status))query=query.eq("status",status);else query=query.eq("status","delivered");
+ if(from&&/^\\d{4}-\\d{2}-\\d{2}$/.test(from))query=query.gte("created_at",from+"T00:00:00+06:00");
+ if(to&&/^\\d{4}-\\d{2}-\\d{2}$/.test(to))query=query.lt("created_at",new Date(Date.parse(to+"T00:00:00+06:00")+86400000).toISOString());
+ query=query.eq("status","delivered");
  const {data,error}=await query;
  if(error)return NextResponse.json({error:"CSV Export-এর অর্ডার পাওয়া যায়নি।"},{status:500});
  const header=["event_name","event_time","event_time_timezone","event_id","action_source","order_id","currency","value","phone","fn","ln","ct","st","country"];
