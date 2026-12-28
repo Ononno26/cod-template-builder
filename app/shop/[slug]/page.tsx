@@ -94,7 +94,7 @@ export default function PublicStorePage({params}:{params:Promise<{slug:string}>}
        <a className="hover:text-white" href={"/shop/"+slug+"/policy"}>Return & Refund Policy</a>
        <a className="hover:text-white" href={"/shop/"+slug+"/policy"}>Privacy Policy</a>
        <a className="hover:text-white" href={"/shop/"+slug+"/faq"}>FAQ</a>
-       {store.settings?.whatsapp_number&&<a className="hover:text-white" href={"https://wa.me/"+String(store.settings.whatsapp_number).replace(/\\D/g,"")}>Contact Us</a>}
+       {Boolean(store.settings?.whatsapp_number)&&<a className="hover:text-white" href={"https://wa.me/"+String(store.settings.whatsapp_number).replace(/\D/g,"")}>Contact Us</a>}
       </div>
      </div>
     </div>
