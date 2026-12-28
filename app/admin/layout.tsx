@@ -16,6 +16,7 @@ const nav=[
  {href:"/admin/categories/new",label:"Add Category",icon:Tag},
  {href:"/dashboard",label:"Landing Pages",icon:Layers},
  {href:"/dashboard/orders",label:"Orders",icon:ShoppingBag},
+ {href:"/admin/delivery-score",label:"Delivery Score",icon:ShieldCheck},
  {href:"/admin/tracking",label:"Tracking Management",icon:PackageSearch},
  {href:"/admin/couriers",label:"Courier Integration",icon:Truck},
  {href:"/admin/pixels",label:"Pixel Integration",icon:ScanEye},
