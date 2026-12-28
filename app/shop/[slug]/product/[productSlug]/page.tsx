@@ -1,6 +1,7 @@
 "use client";
 import {use,useEffect,useState} from "react";
 import {getSupabaseClient} from "@/lib/supabase";
+import {trackPixelEvent} from "@/components/marketing-pixel-tracker";
 import {Plus,Minus,ChevronLeft,MessageCircle,ShoppingCart,LoaderCircle,ChevronDown} from "lucide-react";
 
 type Variant={id:string;name:string;price:number;stock_quantity:number;options:Record<string,string>};
@@ -24,12 +25,12 @@ export default function StoreProductPage({params}:{params:Promise<{slug:string;p
   if(variantError)throw variantError;if(relatedError)throw relatedError;
   if(active){const p={...item,store_product_variants:variants||[]} as Product;setStore(shop as Store);setProduct(p);setRelated((relatedRows||[]) as Product[]);const first=(variants||[]).find(v=>v.stock_quantity>0);setSelected(first?.id||"");setSelectedOptions(first?.options||{});}
  }catch(e){if(active)setError(e instanceof Error?e.message:"পণ্য লোড করা যায়নি।")}finally{if(active)setLoading(false)}})();return()=>{active=false}},[slug,productSlug]);
- const optionNames=product?Array.from(new Set(product.store_product_variants.flatMap(v=>Object.keys(v.options||{})))):[];
+ useEffect(()=>{if(product)trackPixelEvent("ViewContent",Number(product.price),"view_"+product.id+"_"+Date.now(),undefined,{content_ids:[product.id],content_name:product.name,content_type:"product"});},[product]);\n const optionNames=product?Array.from(new Set(product.store_product_variants.flatMap(v=>Object.keys(v.options||{})))):[];
  const hasOptionGroups=optionNames.length>0;
  const variant=product?.store_product_variants.find(v=>hasOptionGroups?optionNames.every(key=>v.options?.[key]===selectedOptions[key]):v.id===selected),price=Number(variant?.price??product?.price??0),primary=store?.theme?.primary||"#0f766e";
  const setOption=(key:string,value:string)=>{const next={...selectedOptions,[key]:value};setSelectedOptions(next);const match=product?.store_product_variants.find(v=>optionNames.every(k=>v.options?.[k]===next[k])&&v.stock_quantity>0);if(match)setSelected(match.id);};
  const go=(nextIntent:"cart"|"buy")=>{setIntent(nextIntent);setVariantOpen(true);setError("")};
- const confirmGo=()=>{if(!product||!variant){setError("একটি স্টক থাকা ভ্যারিয়েন্ট নির্বাচন করুন।");return}const url="/shop/"+slug+"/checkout?productId="+product.id+"&variantId="+variant.id+"&qty="+quantity;if(intent==="cart"){sessionStorage.setItem("palicion-cart-"+slug,JSON.stringify([{productId:product.id,variantId:variant.id,quantity}]));window.location.href="/shop/"+slug}else window.location.href=url};
+ const confirmGo=()=>{if(!product||!variant){setError("একটি স্টক থাকা ভ্যারিয়েন্ট নির্বাচন করুন।");return}trackPixelEvent("AddToCart",price*quantity,"add_"+product.id+"_"+Date.now(),undefined,{content_ids:[product.id],content_name:product.name,content_type:"product",contents:[{id:product.id,quantity,item_price:price}],num_items:quantity});const url="/shop/"+slug+"/checkout?productId="+product.id+"&variantId="+variant.id+"&qty="+quantity;if(intent==="cart"){sessionStorage.setItem("palicion-cart-"+slug,JSON.stringify([{productId:product.id,variantId:variant.id,quantity}]));window.location.href="/shop/"+slug}else window.location.href=url};
  useEffect(()=>{if(!product)return;document.title=(product.seo_title||product.name)+" | "+(store?.store_name||"Store");const description=product.seo_description||product.short_description||product.description||"";let meta=document.querySelector('meta[name="description"]');if(!meta){meta=document.createElement("meta");meta.setAttribute("name","description");document.head.appendChild(meta)}meta.setAttribute("content",description.slice(0,180));if(product.search_keywords?.length){let keywords=document.querySelector('meta[name="keywords"]');if(!keywords){keywords=document.createElement("meta");keywords.setAttribute("name","keywords");document.head.appendChild(keywords)}keywords.setAttribute("content",product.search_keywords.join(", "))}},[product,store]);
  const whatsapp=String(store?.settings?.whatsapp_number||"").replace(/\D/g,"");
  if(loading)return <main className="mx-auto max-w-6xl animate-pulse p-5"><div className="h-8 w-40 rounded bg-slate-200"/><div className="mt-6 grid gap-6 md:grid-cols-2"><div className="aspect-square rounded-2xl bg-slate-200"/><div className="space-y-4"><div className="h-8 rounded bg-slate-200"/><div className="h-6 w-32 rounded bg-slate-200"/><div className="h-32 rounded bg-slate-200"/></div></div></main>;
