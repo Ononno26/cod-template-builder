@@ -25,7 +25,8 @@ export default function StoreProductPage({params}:{params:Promise<{slug:string;p
   if(variantError)throw variantError;if(relatedError)throw relatedError;
   if(active){const p={...item,store_product_variants:variants||[]} as Product;setStore(shop as Store);setProduct(p);setRelated((relatedRows||[]) as Product[]);const first=(variants||[]).find(v=>v.stock_quantity>0);setSelected(first?.id||"");setSelectedOptions(first?.options||{});}
  }catch(e){if(active)setError(e instanceof Error?e.message:"পণ্য লোড করা যায়নি।")}finally{if(active)setLoading(false)}})();return()=>{active=false}},[slug,productSlug]);
- useEffect(()=>{if(product)trackPixelEvent("ViewContent",Number(product.price),"view_"+product.id+"_"+Date.now(),undefined,{content_ids:[product.id],content_name:product.name,content_type:"product"});},[product]);\n const optionNames=product?Array.from(new Set(product.store_product_variants.flatMap(v=>Object.keys(v.options||{})))):[];
+ useEffect(()=>{if(product)trackPixelEvent("ViewContent",Number(product.price),"view_"+product.id+"_"+Date.now(),undefined,{content_ids:[product.id],content_name:product.name,content_type:"product"});},[product]);
+ const optionNames=product?Array.from(new Set(product.store_product_variants.flatMap(v=>Object.keys(v.options||{})))):[];
  const hasOptionGroups=optionNames.length>0;
  const variant=product?.store_product_variants.find(v=>hasOptionGroups?optionNames.every(key=>v.options?.[key]===selectedOptions[key]):v.id===selected),price=Number(variant?.price??product?.price??0),primary=store?.theme?.primary||"#0f766e";
  const setOption=(key:string,value:string)=>{const next={...selectedOptions,[key]:value};setSelectedOptions(next);const match=product?.store_product_variants.find(v=>optionNames.every(k=>v.options?.[k]===next[k])&&v.stock_quantity>0);if(match)setSelected(match.id);};
