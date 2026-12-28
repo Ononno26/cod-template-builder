@@ -18,6 +18,7 @@ export function trackPixelEvent(event:MarketingEvent,value?:number,eventId?:stri
  if(event==="Purchase"&&ads&&window.gtag)window.gtag("event","conversion",{send_to:ads.pixel_id+"/"+ads.conversion_label,value:amount,currency:"BDT",transaction_id:transactionId||eventId});
 }
 export default function MarketingPixelTracker({integrations}:{integrations:PixelIntegration[]}){
+ const pathname=usePathname();const firstPath=useRef(true);
  useEffect(()=>{
   const active=integrations.filter(x=>x.browser_enabled&&x.pixel_id);
   (window as any).__codPixelConfig=active;
@@ -32,6 +33,7 @@ export default function MarketingPixelTracker({integrations}:{integrations:Pixel
   if(ids.length){if(!window.gtag){window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer!.push(arguments)};window.gtag("js",new Date())}addScript("cod-google-tag","https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(ids[0]));for(const id of ids)window.gtag("config",id)}
   return()=>{};
  },[integrations]);
+ useEffect(()=>{if(firstPath.current){firstPath.current=false;return}trackPixelEvent("PageView",undefined,"pv_"+Date.now()+"_"+Math.random().toString(36).slice(2));},[pathname]);
  return null;
 }
 
