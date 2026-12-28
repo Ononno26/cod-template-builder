@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {ArrowLeft,LoaderCircle,RefreshCw,Search,ShoppingBag,ChevronDown,ChevronUp,Phone,MapPin,Package,Truck,AlertCircle} from "lucide-react";
+import {ArrowLeft,LoaderCircle,RefreshCw,Search,ShoppingBag,ChevronDown,ChevronUp,Phone,MapPin,Package,Truck,AlertCircle,ShieldCheck} from "lucide-react";
 import {getSupabaseClient} from "@/lib/supabase";
 
 type Item={id:string;product_name:string;variant_name:string|null;quantity:number;unit_price:number;line_total:number|null};
@@ -23,6 +23,9 @@ export default function OrdersPage(){
  const [query,setQuery]=useState("");
  const [filter,setFilter]=useState("all");
  const [expanded,setExpanded]=useState<string|null>(null);
+ const [scoreBusy,setScoreBusy]=useState("");
+ const [scoreResults,setScoreResults]=useState<Record<string,any>>({});
+ const [scoreErrors,setScoreErrors]=useState<Record<string,string>>({});
 
  const load=useCallback(async()=>{
   setLoading(true);setError("");setNotice("");
@@ -41,6 +44,18 @@ export default function OrdersPage(){
 
  useEffect(()=>{void load()},[load]);
 
+ const checkDeliveryScore=async(order:Order)=>{
+  setScoreBusy(order.id);setScoreErrors(old=>({...old,[order.id]:""}));
+  try{
+   const {data:{session}}=await getSupabaseClient().auth.getSession();
+   if(!session)throw new Error("আবার Admin Panel-এ লগইন করুন।");
+   const response=await fetch("/api/admin/delivery-score",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({phone:order.customer_phone})});
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||"Delivery Score পাওয়া যায়নি।");
+   setScoreResults(old=>({...old,[order.id]:result.data}));
+  }catch(e){setScoreErrors(old=>({...old,[order.id]:e instanceof Error?e.message:"Score check করা যায়নি।"}))}
+  finally{setScoreBusy("")}
+ };
  const updateStatus=async(order:Order,status:string)=>{
   setBusy(order.id);setError("");setNotice("");
   try{
@@ -80,7 +95,7 @@ export default function OrdersPage(){
      </button>
      {isOpen&&<div className="border-t bg-slate-50/70 p-4">
       <div className="grid gap-4 md:grid-cols-2">
-       <section className="rounded-xl border bg-white p-3"><h3 className="text-xs font-extrabold">Customer Details</h3><p className="mt-2 text-sm font-bold">{o.customer_name}</p><a href={"tel:"+o.customer_phone} className="mt-1 inline-flex items-center gap-2 text-xs font-semibold text-teal-700"><Phone size={13}/>{o.customer_phone}</a><p className="mt-2 flex items-start gap-2 text-xs leading-5 text-slate-600"><MapPin size={14} className="mt-0.5 shrink-0"/>{o.customer_address}</p>{o.customer_note&&<p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs">নোট: {o.customer_note}</p>}</section>
+       <section className="rounded-xl border bg-white p-3"><h3 className="text-xs font-extrabold">Customer Details</h3><p className="mt-2 text-sm font-bold">{o.customer_name}</p><a href={"tel:"+o.customer_phone} className="mt-1 inline-flex items-center gap-2 text-xs font-semibold text-teal-700"><Phone size={13}/>{o.customer_phone}</a><p className="mt-2 flex items-start gap-2 text-xs leading-5 text-slate-600"><MapPin size={14} className="mt-0.5 shrink-0"/>{o.customer_address}</p>{o.customer_note&&<p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs">নোট: {o.customer_note}</p>}<button type="button" onClick={()=>void checkDeliveryScore(o)} disabled={scoreBusy===o.id} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{scoreBusy===o.id?<LoaderCircle size={13} className="animate-spin"/>:<ShieldCheck size={13}/>} Check Delivery Score</button>{scoreErrors[o.id]&&<p className="mt-2 text-xs text-rose-600">{scoreErrors[o.id]}</p>}{scoreResults[o.id]&&<div className="mt-3 rounded-lg border border-teal-100 bg-teal-50 p-3"><b className="text-xs">Delivery Score: {String(scoreResults[o.id]?.data?.score??scoreResults[o.id]?.score??"—")}%</b><p className="mt-1 text-xs">Risk Status: {String(scoreResults[o.id]?.data?.status??scoreResults[o.id]?.status??"—")}</p><p className="mt-1 text-[10px] text-slate-600">Total: {String(scoreResults[o.id]?.data?.total_parcel??scoreResults[o.id]?.total_parcel??"—")} · Successful: {String(scoreResults[o.id]?.data?.success_parcel??scoreResults[o.id]?.success_parcel??"—")} · Returned: {String(scoreResults[o.id]?.data?.cancel_parcel??scoreResults[o.id]?.cancel_parcel??"—")}</p><Link href={"/admin/delivery-score?phone="+encodeURIComponent(o.customer_phone)} className="mt-2 inline-block text-[10px] font-bold text-teal-800">Open full report</Link></div>}</section>
        <section className="rounded-xl border bg-white p-3"><h3 className="text-xs font-extrabold">Delivery & Payment</h3><p className="mt-2 text-xs text-slate-600">Zone: {zone?.name||"—"}</p><p className="mt-1 text-xs text-slate-600">Payment: {o.payment_method==="cod"?"Cash on Delivery":o.payment_method}</p><p className="mt-1 text-xs text-slate-600">Courier: {o.courier_provider||"Not assigned"}</p>{o.courier_tracking_id&&<p className="mt-1 text-xs text-slate-600">Tracking ID: {o.courier_tracking_id}</p>}{o.courier_tracking_url&&<a href={o.courier_tracking_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-teal-700"><Truck size={13}/> Track Shipment</a>}</section>
       </div>
       <section className="mt-3 rounded-xl border bg-white p-3"><h3 className="flex items-center gap-2 text-xs font-extrabold"><Package size={14}/> Ordered Products</h3><div className="mt-2 divide-y">{items.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs"><span className="min-w-0 flex-1">{item.product_name}{item.variant_name?" · "+item.variant_name:""} × {item.quantity}</span><b>{money(Number(item.line_total??Number(item.unit_price)*Number(item.quantity)))}</b></div>)}</div><div className="mt-2 space-y-1 border-t pt-2 text-xs"><div className="flex justify-between"><span>Subtotal</span><b>{money(Number(o.subtotal))}</b></div><div className="flex justify-between"><span>Delivery Charge</span><b>{money(Number(o.delivery_charge))}</b></div><div className="flex justify-between border-t pt-2 text-sm font-black"><span>Total</span><span className="text-teal-800">{money(Number(o.total_amount))}</span></div></div></section>
