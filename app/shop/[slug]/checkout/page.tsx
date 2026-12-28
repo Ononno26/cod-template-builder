@@ -3,7 +3,7 @@ import {use,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {getSupabaseClient} from "@/lib/supabase";
 import {getPixelBrowserContext,trackPixelEvent} from "@/components/marketing-pixel-tracker";
-import {ArrowLeft,LoaderCircle,Minus,Plus,ShieldCheck,Truck,CheckCircle2,Trash2} from "lucide-react";
+import {ArrowLeft,LoaderCircle,Minus,Plus,ShieldCheck,Truck,CheckCircle2,Trash2,PackageCheck} from "lucide-react";
 type Line={productId:string;variantId:string;quantity:number};
 type Product={id:string;name:string;image_url:string|null;price:number;store_product_variants:{id:string;name:string;price:number;stock_quantity:number}[]};
 type Zone={id:string;name:string;charge:number;free_delivery_threshold:number|null};
