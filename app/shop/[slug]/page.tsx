@@ -105,7 +105,7 @@ export default function PublicStorePage({params}:{params:Promise<{slug:string}>}
     {store.settings?.support_phone||store.settings?.whatsapp_number?<div className="border-b border-white/10 py-8 text-center">
      <b className="text-base">Customer Support Hotline</b>
      <div className="mt-5 flex justify-center"><a href={store.settings?.whatsapp_number?"https://wa.me/"+String(store.settings.whatsapp_number).replace(/\D/g,""):"tel:"+String(store.settings.support_phone)} className="inline-flex animate-pulse items-center gap-3 rounded-2xl border border-teal-300/30 bg-gradient-to-r from-teal-900/80 via-slate-800 to-emerald-900/70 px-6 py-4 text-base font-bold text-white shadow-lg shadow-teal-900/30 ring-1 ring-teal-300/20 transition-transform hover:scale-[1.03]">☎ {String(store.settings?.support_phone||store.settings?.whatsapp_number)} <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"/></a></div>
-    </div>:null}}
+    </div>:null}
     <div className="pt-7 text-center text-xs leading-6 text-slate-400">© {new Date().getFullYear()} {store.store_name}. All rights reserved.<br/>Designed for Comfort | Made in Bangladesh</div>
    </div>
   </footer>
