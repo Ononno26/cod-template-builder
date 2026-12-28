@@ -56,7 +56,7 @@ export async function POST(request:NextRequest){
     const payload=await booking.json().catch(()=>({})),data=payload.data||payload.order||payload;
     const trackingId=String(data.consignment_id||data.consignmentId||data.tracking_id||data.tracking_number||data.id||"");
     if(!booking.ok||payload.success===false||!trackingId){const reason=String(payload.message||"CarryBee booking rejected; API response did not include a consignment ID.").slice(0,400);await db.from("courier_shipments").update({delivery_status:"booking_failed",last_error:reason,raw_response:payload,updated_at:new Date().toISOString()}).eq("order_source",source).eq("order_id",orderId).eq("provider","carrybee");return NextResponse.json({error:reason,providerResponse:payload},{status:502})}
-    const trackingUrl=base+"/api/v2/orders/track/"+encodeURIComponent(trackingId);
+    const trackingUrl="https://merchant.carrybee.com/";
     const courierStatus=String(data.status||data.delivery_status||"booked");
     const {error:saveError}=await db.from("courier_shipments").update({consignment_id:trackingId,tracking_code:String(data.tracking_code||trackingId),delivery_status:courierStatus,raw_response:payload,last_error:null,booked_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("order_source",source).eq("order_id",orderId).eq("provider","carrybee");
     if(saveError)throw new Error("CarryBee parcel created but shipment record update failed. Merchant Panel-এ invoice যাচাই করুন।");
