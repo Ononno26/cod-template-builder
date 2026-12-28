@@ -76,7 +76,7 @@ export default function PublicStorePage({params}:{params:Promise<{slug:string}>}
      </a>
      <p className="mt-5 text-sm leading-6 text-slate-400">{String(store.settings?.footer_description||"Premium Quality Men's Apparel & Essentials")}</p>
     </div>
-    <div className="grid grid-cols-1 gap-8 border-b border-white/10 py-7">
+    <div className="grid grid-cols-2 items-start gap-5 border-b border-white/10 py-7 sm:gap-8">
      <div className="min-w-0">
       <b className="text-base">Follow Us</b>
       <div className="mt-4 flex flex-col items-start gap-2">
