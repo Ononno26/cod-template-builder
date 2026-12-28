@@ -31,7 +31,7 @@ export default function StoreCategoryPage({params}:{params:Promise<{slug:string;
   let saved:CartLine[]=[];try{saved=JSON.parse(sessionStorage.getItem("palicion-cart-"+slug)||"[]")}catch{}
   const next=intent==="buy"?[{productId:selected.id,variantId:variant.id,quantity:qty}]:[...saved.filter(x=>x.productId!==selected.id),{productId:selected.id,variantId:variant.id,quantity:qty}];
   sessionStorage.setItem("palicion-cart-"+slug,JSON.stringify(next));setSelected(null);
-  if(intent==="buy")window.location.assign("/shop/"+slug+"/checkout?productId="+selected.id+"&variantId="+variant.id+"&qty="+qty);
+  if(intent==="buy")window.location.assign("/shop/"+slug+"/checkout?productId="+selected.id+"&variantId="+variant.id+"&qty="+qty);else window.location.assign("/shop/"+slug+"?openCart=1");
  };
  if(loading)return <main className="mx-auto max-w-6xl animate-pulse p-5"><div className="h-8 w-40 rounded bg-slate-200"/><div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:8}).map((_,i)=><div key={i} className="aspect-[3/4] rounded-xl bg-slate-200"/>)}</div></main>;
  if(!store||!category)return <main className="grid min-h-screen place-items-center p-6 text-center">{error||"ক্যাটাগরি পাওয়া যায়নি।"}</main>;
