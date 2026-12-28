@@ -33,8 +33,8 @@ export async function POST(request:NextRequest){
     if(error||!data)return NextResponse.json({error:"Store order পাওয়া যায়নি।"},{status:404});order=data;items=data.store_order_items||[];
    }
    if(order.courier_tracking_id)return NextResponse.json({error:"এই অর্ডারে ইতিমধ্যে Tracking ID যুক্ত আছে।",trackingId:order.courier_tracking_id},{status:409});
-   const phone=String(order.customer_phone||"").replace(/\\D/g,"").replace(/^88/,"");
-   if(!/^01[3-9]\\d{8}$/.test(phone))return NextResponse.json({error:"গ্রাহকের মোবাইল নম্বর সঠিক ১১ সংখ্যার নয়।"},{status:400});
+   const phone=String(order.customer_phone||"").replace(/\D/g,"").replace(/^88/,"");
+   if(!/^01[3-9]\d{8}$/.test(phone))return NextResponse.json({error:"গ্রাহকের মোবাইল নম্বর সঠিক ১১ সংখ্যার নয়।"},{status:400});
    const address=String(order.customer_address||"").trim();if(address.length<5)return NextResponse.json({error:"ডেলিভারি ঠিকানা অসম্পূর্ণ।"},{status:400});
    const invoice=String(order.order_number||("PAL-"+orderId.slice(0,8))).slice(0,60);
    const {data:existing}=await db.from("courier_shipments").select("consignment_id,tracking_code,delivery_status").eq("order_source",source).eq("order_id",orderId).eq("provider","carrybee").maybeSingle();
