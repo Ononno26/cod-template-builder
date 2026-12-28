@@ -25,8 +25,8 @@ export async function GET(request:NextRequest){
  const to=request.nextUrl.searchParams.get("to");
  let query=result.db.from("store_orders").select("id,order_number,store_id,customer_name,customer_phone,customer_address,delivery_zone_id,payment_method,subtotal,delivery_charge,total_amount,status,customer_note,created_at,updated_at,courier_provider,courier_tracking_id,courier_tracking_url,courier_status,seller_stores(store_name,slug),delivery_zones(name),store_order_items(id,product_id,variant_id,product_name,variant_name,quantity,unit_price,line_total)").order("created_at",{ascending:false}).limit(500);
  if(status!=="all"&&validStatuses.includes(status as OrderStatus))query=query.eq("status",status);
- if(from&&/^\\d{4}-\\d{2}-\\d{2}$/.test(from))query=query.gte("created_at",from+"T00:00:00.000Z");
- if(to&&/^\\d{4}-\\d{2}-\\d{2}$/.test(to))query=query.lt("created_at",new Date(Date.parse(to+"T00:00:00.000Z")+86400000).toISOString());
+ if(from&&/^\\d{4}-\\d{2}-\\d{2}$/.test(from))query=query.gte("created_at",from+"T00:00:00+06:00");
+ if(to&&/^\\d{4}-\\d{2}-\\d{2}$/.test(to))query=query.lt("created_at",new Date(Date.parse(to+"T00:00:00+06:00")+86400000).toISOString());
  const {data,error}=await query;
  if(error)return NextResponse.json({error:"অর্ডার লোড করা যায়নি।"},{status:500});
  return NextResponse.json({orders:data||[]});
