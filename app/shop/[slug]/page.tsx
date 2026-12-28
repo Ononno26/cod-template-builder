@@ -38,7 +38,7 @@ export default function PublicStorePage({params}:{params:Promise<{slug:string}>}
  })();return()=>{active=false}},[slug]);
  useEffect(()=>{if(!store)return;const href=String(store.settings?.favicon_url||"");if(!href)return;let link=document.querySelector<HTMLLinkElement>('link[rel~="icon"]');if(!link){link=document.createElement("link");link.rel="icon";document.head.appendChild(link)}link.href=href;},[store]);
  useEffect(()=>{const slides=Array.isArray(store?.settings?.hero_slides)?store.settings.hero_slides as HeroSlide[]:[];if(slides.length<2)return;const timer=window.setInterval(()=>setSlideIndex(i=>(i+1)%slides.length),5000);return()=>window.clearInterval(timer)},[store]);
- const methods=Array.isArray(store?.settings?.payment_methods)?(store!.settings.payment_methods as string[]).filter(x=>["cod","bkash","nagad"].includes(x)):["cod"];
+ const paymentAliases:Record<string,string>={"cash on delivery":"cod","cash_on_delivery":"cod","cod":"cod","bkash":"bkash","b-kash":"bkash","nagad":"nagad","rocket":"rocket"};const methods=Array.isArray(store?.settings?.payment_methods)?Array.from(new Set((store!.settings.payment_methods as string[]).map(x=>paymentAliases[String(x).toLowerCase().trim()]||String(x).toLowerCase().trim()).filter(x=>["cod","bkash","nagad","rocket"].includes(x)))):["cod"];
  const lines=useMemo(()=>products.flatMap(p=>{const c=cart[p.id];if(!c)return[];const v=p.store_product_variants.find(x=>x.id===c.variantId);const price=Number(v?.price??p.price);return [{product:p,variant:v,quantity:c.quantity,unitPrice:price,lineTotal:price*c.quantity}]}),[products,cart]);
  const subtotal=lines.reduce((s,l)=>s+l.lineTotal,0),zone=zones.find(z=>z.id===zoneId),delivery=zone?(zone.free_delivery_threshold!==null&&subtotal>=Number(zone.free_delivery_threshold)?0:Number(zone.charge)):0,total=subtotal+delivery;
  const openVariant=(p:Product,intent:"cart"|"buy")=>{const available=p.store_product_variants.find(v=>v.stock_quantity>0);if(!available){setError(p.name+" বর্তমানে স্টকে নেই।");return}setVariantProduct(p);setVariantChoice(available.id);setVariantIntent(intent);setError("")};
@@ -75,22 +75,19 @@ export default function PublicStorePage({params}:{params:Promise<{slug:string}>}
       <span><b className="block text-xl font-bold">{store.store_name}</b><span className="mt-0.5 block text-sm text-slate-400">{store.tagline}</span></span>
      </a>
      <p className="mt-5 text-sm leading-6 text-slate-400">{String(store.settings?.footer_description||"Premium Quality Men's Apparel & Essentials")}</p>
-     <div className="mt-7">
-      <b className="text-base">Follow Us</b>
-      <div className="mt-3 flex flex-wrap gap-3">
-       {(Array.isArray(store.settings?.social_links)?store.settings.social_links as {label:string;url:string}[]:[]).filter(x=>x.url).map((x,i)=>{const label=String(x.label||"").toLowerCase();const symbol=label.includes("facebook")?"f":label.includes("instagram")?"◎":label.includes("youtube")?"▶":label.includes("whatsapp")?"◉":label.slice(0,1).toUpperCase();return <a key={i} href={x.url} target="_blank" rel="noreferrer" aria-label={x.label} title={x.label} className="grid size-11 place-items-center rounded-full bg-[#252d35] text-xl font-bold text-white hover:bg-slate-600">{symbol}</a>})}
-      </div>
-     </div>
     </div>
-    <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-white/10 py-7">
+    <div className="grid grid-cols-2 gap-6 border-b border-white/10 py-7">
      <div className="min-w-0">
-      <b className="text-base">Shop Categories</b>
-      <div className="mt-4 grid gap-3 text-sm text-slate-300">{categories.map(cat=><a key={cat.id} className="hover:text-white" href={"/shop/"+slug+"/category/"+cat.slug}>{cat.name}</a>)}</div>
+      <b className="text-base">Follow Us</b>
+      <div className="mt-4 flex flex-wrap gap-3">
+       {(Array.isArray(store.settings?.social_links)?store.settings.social_links as {label:string;url:string}[]:[]).filter(x=>x.url).map((x,i)=>{const label=String(x.label||"").toLowerCase();const icon=label.includes("facebook")?<svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8z"/></svg>:label.includes("instagram")?<svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>:label.includes("youtube")?<svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.6 15.3V8.7l5.8 3.3z"/></svg>:label.includes("whatsapp")?<svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5ZM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21Zm5.4-7.3c-.3-.2-1.7-.9-2-.9s-.5-.2-.7.2-.8.9-1 1.1-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.6.2-.5-.1-.5-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.3 1 2.7 1.1 2.9a11 11 0 0 0 4.2 4.2c.6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.7-.7 1.9-1.3.2-.6.2-1.1.1-1.2s-.2-.2-.5-.4Z"/></svg>:<span className="text-sm font-bold">{String(x.label||"").slice(0,1).toUpperCase()}</span>;return <a key={i} href={x.url} target="_blank" rel="noreferrer" aria-label={x.label} title={x.label} className="grid size-11 place-items-center rounded-full bg-[#252d35] text-white hover:bg-slate-600">{icon}</a>})}
+      </div>
      </div>
      <div className="min-w-0">
       <b className="text-base">Customer Support</b>
       <div className="mt-4 grid gap-3 text-sm text-slate-300">
        <a className="hover:text-white" href={"/shop/"+slug+"/track-order"}>Track Order</a>
+       <a className="hover:text-white" href={"/shop/"+slug+"/size-guide"}>Size Guide</a>
        <a className="hover:text-white" href={"/shop/"+slug+"/policy"}>Return & Refund Policy</a>
        <a className="hover:text-white" href={"/shop/"+slug+"/policy"}>Privacy Policy</a>
        <a className="hover:text-white" href={"/shop/"+slug+"/faq"}>FAQ</a>
@@ -101,13 +98,13 @@ export default function PublicStorePage({params}:{params:Promise<{slug:string}>}
     <div className="border-b border-white/10 py-7">
      <b className="text-base">Delivery & Payment Methods</b>
      <div className="mt-4 flex flex-wrap gap-2">
-      {methods.map(method=>{const names:Record<string,string>={cod:"Cash on Delivery",bkash:"bKash",nagad:"Nagad"};const logos=(store.settings?.payment_method_logos||{}) as Record<string,string>;const fallback:Record<string,string>={cod:"💸",bkash:"bK",nagad:"ন"};return <span key={method} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/10 bg-[#252d35] px-3 py-2 text-xs font-semibold text-slate-100">{logos[method]?<img src={logos[method]} alt={names[method]} className="max-h-6 max-w-16 object-contain"/>:<><span>{fallback[method]}</span>{names[method]}</>}</span>})}
+      {methods.map(method=>{const names:Record<string,string>={cod:"Cash on Delivery",bkash:"bKash",nagad:"Nagad",rocket:"Rocket"};const logos=(store.settings?.payment_method_logos||{}) as Record<string,string>;const fallback:Record<string,string>={cod:"💵",bkash:"bKash",nagad:"Nagad",rocket:"Rocket"};return <span key={method} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/10 bg-[#252d35] px-3 py-2 text-xs font-semibold text-slate-100">{logos[method]?<img src={logos[method]} alt={names[method]} className="max-h-6 max-w-16 object-contain"/>:<span className="font-bold">{fallback[method]}</span>}{names[method]}</span>})}
      </div>
      <p className="mt-3 text-xs text-slate-400">🚚 Nationwide Cash on Delivery | Fast Delivery across Bangladesh</p>
     </div>
     {store.settings?.support_phone||store.settings?.whatsapp_number?<div className="border-b border-white/10 py-7">
      <b className="text-base">Customer Support Hotline</b>
-     <div className="mt-4"><a href={store.settings?.whatsapp_number?"https://wa.me/"+String(store.settings.whatsapp_number).replace(/\\D/g,""):"tel:"+String(store.settings.support_phone)} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#252d35] px-3 py-3 text-sm text-slate-100">☎ {String(store.settings?.support_phone||store.settings?.whatsapp_number)} <span className="text-emerald-400">●</span></a></div>
+     <div className="mt-4"><a href={store.settings?.whatsapp_number?"https://wa.me/"+String(store.settings.whatsapp_number).replace(/\D/g,""):"tel:"+String(store.settings.support_phone)} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#252d35] px-3 py-3 text-sm text-slate-100">☎ {String(store.settings?.support_phone||store.settings?.whatsapp_number)} <span className="text-emerald-400">●</span></a></div>
     </div>:null}
     <div className="pt-7 text-center text-xs leading-6 text-slate-400">© {new Date().getFullYear()} {store.store_name}. All rights reserved.<br/>Designed for Comfort | Made in Bangladesh</div>
    </div>
