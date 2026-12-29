@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 
 export const runtime="nodejs";
-const validStatuses=["pending","confirmed","processing","shipped","delivered","cancelled"] as const;
+const validStatuses=["pending","confirmed","processing","shipped","delivered","cancelled","returned"] as const;
 type OrderStatus=typeof validStatuses[number];
 
 async function admin(request:NextRequest){
