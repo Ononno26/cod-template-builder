@@ -38,7 +38,7 @@ export default function OrdersPage(){
    const supabase=getSupabaseClient();
    const {data:{session}}=await supabase.auth.getSession();
    if(!session){router.replace("/login?next=/dashboard/orders");return}
-   const params=new URLSearchParams({status:filter});if(dateFrom)params.set("from",dateFrom);if(dateTo)params.set("to",dateTo);const response=await fetch("/api/admin/orders?"+params.toString(),{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});
+   const params=new URLSearchParams({status:"all"});if(dateFrom)params.set("from",dateFrom);if(dateTo)params.set("to",dateTo);const response=await fetch("/api/admin/orders?"+params.toString(),{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});
    const result=await response.json();
    if(response.status===401){router.replace("/login?next=/dashboard/orders");return}
    if(!response.ok)throw new Error(result.error||"অর্ডার লোড করা যায়নি।");
