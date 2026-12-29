@@ -13,7 +13,8 @@ const slugify=(v:string)=>v.toLowerCase().trim().replace(/[^a-z0-9\u0980-\u09ff]
 export default function AdminCategoriesPage(){
  const router=useRouter();
  const [store,setStore]=useState<StoreRow|null>(null);
- const [categories,setCategories]=useState<Category[]>([]);\n const [dragId,setDragId]=useState<string|null>(null);
+ const [categories,setCategories]=useState<Category[]>([]);
+ const [dragId,setDragId]=useState<string|null>(null);
  const [name,setName]=useState("");
  const [image,setImage]=useState("");
  const [loading,setLoading]=useState(true);
