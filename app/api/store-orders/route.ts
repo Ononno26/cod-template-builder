@@ -11,7 +11,9 @@ export async function POST(request:NextRequest){
   const customerPhone=String(body.customerPhone||"").replace(/\s/g,"");
   const customerAddress=String(body.customerAddress||"").trim();
   const deliveryZoneId=String(body.deliveryZoneId||"");
-  const paymentMethod=String(body.paymentMethod||"cod");\n  const paymentTransactionId=String(body.paymentTransactionId||"").trim().slice(0,120);\n  const paymentAmount=Number(body.paymentAmount||0);
+  const paymentMethod=String(body.paymentMethod||"cod");
+  const paymentTransactionId=String(body.paymentTransactionId||"").trim().slice(0,120);
+  const paymentAmount=Number(body.paymentAmount||0);
   const items=Array.isArray(body.items)?body.items as ItemInput[]:[];
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(storeSlug))return NextResponse.json({error:"স্টোরের ঠিকানা সঠিক নয়।"},{status:400});
   if(customerName.length<2||customerName.length>120||!phonePattern.test(customerPhone)||customerAddress.length<8||customerAddress.length>500)return NextResponse.json({error:"নাম, মোবাইল নম্বর ও সম্পূর্ণ ঠিকানা সঠিকভাবে দিন।"},{status:400});
@@ -22,7 +24,8 @@ export async function POST(request:NextRequest){
   const {data:store,error:storeError}=await db.from("seller_stores").select("id,settings").eq("slug",storeSlug).eq("is_published",true).maybeSingle();
   if(storeError||!store)return NextResponse.json({error:"স্টোরটি পাওয়া যায়নি।"},{status:404});
   const allowed=Array.isArray(store.settings?.payment_methods)?store.settings.payment_methods:["cod"];
-  if(!["cod","bkash","nagad"].includes(paymentMethod)||!allowed.includes(paymentMethod))return NextResponse.json({error:"এই পেমেন্ট পদ্ধতি বর্তমানে চালু নেই।"},{status:400});\n  if(paymentMethod!=="cod"&&(!paymentTransactionId||!Number.isFinite(paymentAmount)||paymentAmount<=0))return NextResponse.json({error:"Transaction ID এবং পরিশোধিত টাকার পরিমাণ দিন।"},{status:400});
+  if(!["cod","bkash","nagad"].includes(paymentMethod)||!allowed.includes(paymentMethod))return NextResponse.json({error:"এই পেমেন্ট পদ্ধতি বর্তমানে চালু নেই।"},{status:400});
+  if(paymentMethod!=="cod"&&(!paymentTransactionId||!Number.isFinite(paymentAmount)||paymentAmount<=0))return NextResponse.json({error:"Transaction ID এবং পরিশোধিত টাকার পরিমাণ দিন।"},{status:400});
   const productIds=[...new Set(items.map(i=>i.productId))];
   const {data:products,error:productError}=await db.from("store_products").select("id,store_id,name,price,status").in("id",productIds).eq("store_id",store.id).eq("status","published");
   if(productError||!products||products.length!==productIds.length)return NextResponse.json({error:"একটি বা একাধিক পণ্য আর পাওয়া যাচ্ছে না।"},{status:409});
@@ -44,7 +47,9 @@ export async function POST(request:NextRequest){
   if(zoneError||!zone)return NextResponse.json({error:"ডেলিভারি জোনটি বর্তমানে চালু নেই।"},{status:400});
   const subtotal=orderLines.reduce((sum,line)=>sum+line.line_total,0);
   const deliveryCharge=zone.free_delivery_threshold!==null&&subtotal>=Number(zone.free_delivery_threshold)?0:Number(zone.charge);
-  const orderTotal=subtotal+deliveryCharge;\n  if(paymentMethod!=="cod"&&Math.abs(paymentAmount-orderTotal)>0.01)return NextResponse.json({error:"পরিশোধিত টাকার পরিমাণ অর্ডারের মোট টাকার সঙ্গে মিলতে হবে।"},{status:400});\n  const {data:order,error:orderError}=await db.from("store_orders").insert({store_id:store.id,customer_name:customerName,customer_phone:customerPhone,customer_address:customerAddress,delivery_zone_id:zone.id,payment_method:paymentMethod,subtotal,delivery_charge:deliveryCharge,total_amount:orderTotal,payment_transaction_id:paymentMethod==="cod"?null:paymentTransactionId,payment_amount:paymentMethod==="cod"?0:paymentAmount,payment_status:paymentMethod==="cod"?"unpaid":"pending_verification"}).select("id,order_number,total_amount").single();
+  const orderTotal=subtotal+deliveryCharge;
+  if(paymentMethod!=="cod"&&Math.abs(paymentAmount-orderTotal)>0.01)return NextResponse.json({error:"পরিশোধিত টাকার পরিমাণ অর্ডারের মোট টাকার সঙ্গে মিলতে হবে।"},{status:400});
+  const {data:order,error:orderError}=await db.from("store_orders").insert({store_id:store.id,customer_name:customerName,customer_phone:customerPhone,customer_address:customerAddress,delivery_zone_id:zone.id,payment_method:paymentMethod,subtotal,delivery_charge:deliveryCharge,total_amount:orderTotal,payment_transaction_id:paymentMethod==="cod"?null:paymentTransactionId,payment_amount:paymentMethod==="cod"?0:paymentAmount,payment_status:paymentMethod==="cod"?"unpaid":"pending_verification"}).select("id,order_number,total_amount").single();
   if(orderError||!order)return NextResponse.json({error:"অর্ডার তৈরি করা যায়নি। আবার চেষ্টা করুন।"},{status:500});
   const {error:itemInsertError}=await db.from("store_order_items").insert(orderLines.map(line=>({order_id:order.id,product_id:line.product_id,variant_id:line.variant_id,product_name:line.product_name,variant_name:line.variant_name,quantity:line.quantity,unit_price:line.unit_price})));
   if(itemInsertError){await db.from("store_orders").delete().eq("id",order.id);return NextResponse.json({error:"অর্ডারের পণ্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"},{status:500});}
